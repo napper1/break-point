@@ -1,0 +1,87 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const DATA = require("../data/data.js");
+const Scoring = require("../js/scoring.js");
+const Questions = require("../js/questions.js");
+const Review = require("../js/review.js");
+
+const DAY = 24 * 60 * 60 * 1000;
+const play = (format, winners) => [...winners].reduce((match, winner) => Scoring.awardPoint(match, Number(winner)), Scoring.newMatch(format));
+
+test("a game goes through break point, deuce and advantage", () => {
+  assert.equal(Scoring.isBreakPoint(play("game", "000")), true);
+  assert.equal(Scoring.isDeuce(play("game", "000111")), true);
+  const advantage = play("game", "0001110");
+  assert.equal(Scoring.pointLabel(advantage, 0), "Ad");
+  assert.equal(Scoring.isBreakPoint(advantage), true);
+  assert.equal(Scoring.isDeuce(play("game", "00011101")), true);
+  assert.equal(play("game", "00011100").winner, 0);
+});
+
+test("the server's game point is not a break point", () => {
+  assert.equal(Scoring.isBreakPoint(play("game", "111")), false);
+});
+
+test("a short set needs a two-game lead", () => {
+  assert.equal(play("set", "0000".repeat(4)).winner, 0);
+  const fourThree = play("set", "00001111".repeat(3) + "0000");
+  assert.deepEqual(fourThree.games, [4, 3]);
+  assert.equal(fourThree.winner, null);
+});
+
+test("4-4 goes to a tiebreak with rotating serve", () => {
+  const tiebreak = play("set", "00001111".repeat(4));
+  assert.equal(tiebreak.tiebreak, true);
+  const servers = [0, 1, 2, 3, 4, 5].map((count) => Scoring.currentServer({ ...tiebreak, points: [count, 0] }));
+  assert.deepEqual(servers, [0, 1, 1, 0, 0, 1]);
+  const finished = play("set", "00001111".repeat(4) + "0000000");
+  assert.equal(finished.winner, 0);
+  assert.deepEqual(finished.games, [5, 4]);
+});
+
+test("every question is complete and unambiguous", () => {
+  const questions = Questions.all(DATA);
+  const categories = DATA.categories.map(({ id }) => id);
+  const playerIds = DATA.players.map(({ id }) => id);
+  assert.equal(new Set(questions.map(({ id }) => id)).size, questions.length);
+  questions.forEach((question) => {
+    assert.equal(new Set([question.answer, ...question.wrong]).size, 4, question.id);
+    assert.ok(categories.includes(question.category), question.id);
+    assert.ok([1, 2, 3].includes(question.level), question.id);
+    assert.ok(question.why, question.id);
+    assert.equal(new URL(question.source).protocol, "https:", question.id);
+    (question.players ?? []).forEach((id) => assert.ok(playerIds.includes(id), question.id));
+  });
+});
+
+test("each tour has ranks 1 to 10 in points order, with news", () => {
+  ["ATP", "WTA"].forEach((tour) => {
+    const players = DATA.players.filter((player) => player.tour === tour);
+    assert.deepEqual(players.map(({ rank }) => rank), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    players.slice(1).forEach((player, index) => assert.ok(player.points <= players[index].points, player.id));
+    players.forEach(({ id, news }) => assert.ok(news.length, id));
+  });
+});
+
+test("right answers are spaced out and wrong ones are due at once", () => {
+  const once = Review.record({}, "q", true, 0);
+  assert.equal(once.q.due, DAY);
+  const twice = Review.record(once, "q", true, DAY);
+  assert.equal(twice.q.due, 4 * DAY);
+  assert.deepEqual(Review.record(twice, "q", false, 5 * DAY).q, { box: 0, due: 5 * DAY });
+});
+
+test("a missed question returns once four others have been asked", () => {
+  const questions = ["a", "b", "c", "d", "e", "f"].map((id) => ({ id, category: "news", level: 1 }));
+  const progress = Review.record({}, "a", false, 0);
+  const pick = (asked) => Review.next({ questions, progress, asked, wantHard: false, now: 1 }).id;
+  assert.notEqual(pick(["a", "b", "c", "d"]), "a");
+  assert.equal(pick(["a", "b", "c", "d", "e"]), "a");
+});
+
+test("break points ask a hard question when one is left", () => {
+  const questions = [{ id: "easy", category: "news", level: 1 }, { id: "hard", category: "news", level: 3 }];
+  const pick = (wantHard) => Review.next({ questions, progress: {}, asked: [], wantHard, now: 0 }).id;
+  assert.equal(pick(true), "hard");
+  assert.equal(pick(false), "easy");
+});

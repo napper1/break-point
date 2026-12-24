@@ -1,0 +1,323 @@
+const STORAGE_KEY = "break-point-progress";
+const YOU = 0;
+const OPPONENT = 1;
+
+const main = document.getElementById("main");
+const allQuestions = Questions.all(DATA);
+
+const state = {
+  view: "play",
+  tour: "ATP",
+  category: "all",
+  format: "game",
+  progress: JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}"),
+  session: null,
+};
+
+function el(tag, props = {}, ...children) {
+  const { dataset = {}, aria = {}, ...rest } = props;
+  const node = Object.assign(document.createElement(tag), rest);
+  Object.assign(node.dataset, dataset);
+  Object.entries(aria).forEach(([name, value]) => node.setAttribute(`aria-${name}`, value));
+  node.append(...children.filter((child) => child !== null));
+  return node;
+}
+
+const button = (label, className, onclick) => el("button", { type: "button", className, onclick }, label);
+
+const sourceLink = (url, label = "Source") =>
+  el("a", { href: url, target: "_blank", rel: "noopener", className: "source" }, `${label}: ${new URL(url).hostname.replace(/^(www|en)\./, "")}`);
+
+function saveProgress(progress) {
+  state.progress = progress;
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+}
+
+function render() {
+  document.querySelectorAll(".nav-link").forEach((link) => {
+    if (link.dataset.view === state.view) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  });
+  if (state.view === "players") return main.replaceChildren(playersView());
+  if (!state.session) return main.replaceChildren(startView());
+  main.replaceChildren(state.session.match.winner === null || state.session.picked ? matchView() : resultView());
+}
+
+function show(view) {
+  state.view = view;
+  render();
+  window.scrollTo(0, 0);
+}
+
+// Start screen
+
+function radioOption(group, value, title, detail) {
+  const input = el("input", {
+    type: "radio", name: group, value, checked: state[group] === value,
+    onchange: () => { state[group] = value; },
+  });
+  return el("label", { className: "option" }, input,
+    el("span", { className: "option-title" }, title),
+    el("span", { className: "option-detail" }, detail));
+}
+
+function progressSummary(questions) {
+  const learned = questions.filter(({ id }) => Review.isLearned(state.progress, id)).length;
+  const due = questions.filter(({ id }) => Review.isDue(state.progress, id, Date.now())).length;
+  return `${learned} of ${questions.length} learned${due ? `, ${due} to review` : ""}`;
+}
+
+function startView() {
+  const categoryOptions = DATA.categories.map(({ id, name }) =>
+    radioOption("category", id, name, progressSummary(allQuestions.filter(({ category }) => category === id))));
+
+  const form = el("form", {
+    className: "setup",
+    onsubmit: (event) => {
+      event.preventDefault();
+      startSession();
+    },
+  },
+  el("fieldset", {}, el("legend", {}, "What do you want to practise?"),
+    radioOption("category", "all", "Everything", progressSummary(allQuestions)), ...categoryOptions),
+  el("fieldset", {}, el("legend", {}, "How long have you got?"),
+    radioOption("format", "game", "One game", "A few minutes. Break your opponent's serve."),
+    radioOption("format", "set", "Short set", "First to 4 games, with a tiebreak at 4–4.")),
+  el("button", { type: "submit", className: "primary" }, "Start playing"));
+
+  return el("div", { className: "start" },
+    el("div", { className: "intro" },
+      el("h1", {}, "Get match-fit for Melbourne"),
+      el("p", {}, "Every right answer wins you a point. Every wrong one gives it to your opponent. Break points bring harder questions, and anything you miss comes back until you know it.")),
+    form,
+    Object.keys(state.progress).length ? button("Reset my progress", "quiet", resetProgress) : null);
+}
+
+function resetProgress() {
+  if (!window.confirm("Forget which questions you've learned and start again?")) return;
+  saveProgress({});
+  render();
+}
+
+// Match
+
+function startSession(playerId = null) {
+  state.session = {
+    playerId,
+    match: Scoring.newMatch(playerId ? "game" : state.format),
+    category: state.category,
+    asked: [],
+    missed: [],
+    correctCount: 0,
+  };
+  state.view = "play";
+  nextQuestion();
+  window.scrollTo(0, 0);
+}
+
+function sessionQuestions({ playerId, category, asked }) {
+  if (playerId) {
+    const aboutPlayer = allQuestions.filter(({ players = [] }) => players.includes(playerId));
+    if (aboutPlayer.some(({ id }) => !asked.includes(id))) return aboutPlayer.filter(({ id }) => !asked.includes(id));
+    return allQuestions.filter((question) => question.category === "players");
+  }
+  return category === "all" ? allQuestions : allQuestions.filter((question) => question.category === category);
+}
+
+function nextQuestion() {
+  const { session } = state;
+  const question = Review.next({
+    questions: sessionQuestions(session),
+    progress: state.progress,
+    asked: session.asked,
+    wantHard: Scoring.isBreakPoint(session.match),
+    now: Date.now(),
+  });
+  session.question = question;
+  session.options = Questions.shuffle([question.answer, ...question.wrong]);
+  session.callText = callFor(session.match);
+  session.picked = null;
+  render();
+  document.getElementById("question").focus({ preventScroll: true });
+}
+
+function callFor(match) {
+  const serving = Scoring.currentServer(match) === YOU;
+  if (Scoring.isBreakPoint(match)) {
+    return serving ? "Break point against you. Here's a harder one." : "Break point to you. Here's a harder one.";
+  }
+  if (match.tiebreak) return "Tiebreak, first to 7";
+  if (Scoring.isDeuce(match)) return "Deuce";
+  return serving ? "Your serve" : "Opponent to serve";
+}
+
+function answer(option) {
+  const { session } = state;
+  if (session.picked) return;
+  const { question } = session;
+  const correct = option === question.answer;
+
+  session.picked = option;
+  session.asked.push(question.id);
+  if (correct) session.correctCount += 1;
+  else session.missed.push(question);
+  session.match = Scoring.awardPoint(session.match, correct ? YOU : OPPONENT);
+  saveProgress(Review.record(state.progress, question.id, correct, Date.now()));
+
+  render();
+  const next = document.getElementById("next");
+  next.focus({ preventScroll: true });
+  next.scrollIntoView({ block: "nearest" });
+}
+
+function advance() {
+  if (state.session.match.winner === null) return nextQuestion();
+  state.session.picked = null;
+  render();
+  window.scrollTo(0, 0);
+}
+
+function scoreRow(match, player, name) {
+  const serving = match.winner === null && Scoring.currentServer(match) === player;
+  return el("tr", {},
+    el("th", { scope: "row" }, name, serving ? el("span", { className: "serving", title: "Serving" }, el("span", { className: "visually-hidden" }, " (serving)")) : null),
+    match.format === "set" ? el("td", { className: "games" }, String(match.games[player])) : null,
+    el("td", { className: "points" }, match.winner === null ? Scoring.pointLabel(match, player) : player === match.winner ? "Won" : ""));
+}
+
+function scoreboard(match) {
+  return el("table", { className: "scoreboard" },
+    el("caption", { className: "visually-hidden" }, "Score"),
+    el("thead", { className: "visually-hidden" }, el("tr", {},
+      el("th", { scope: "col" }, "Player"),
+      match.format === "set" ? el("th", { scope: "col" }, "Games") : null,
+      el("th", { scope: "col" }, "Points"))),
+    el("tbody", {}, scoreRow(match, YOU, "You"), scoreRow(match, OPPONENT, "Opponent")));
+}
+
+function zone(option, index) {
+  const { picked, question } = state.session;
+  const isAnswer = option === question.answer;
+  const isPicked = option === picked;
+  const verdict = picked && isAnswer ? "Correct answer" : isPicked ? "Your answer, out" : null;
+  const node = el("button", { type: "button", className: "zone", disabled: Boolean(picked), onclick: () => answer(option) },
+    el("span", { className: "zone-key", ariaHidden: "true" }, String(index + 1)),
+    el("span", { className: "zone-text" }, option),
+    verdict ? el("span", { className: "zone-verdict" }, verdict) : null);
+  if (picked && isAnswer) node.classList.add("is-answer");
+  if (isPicked && !isAnswer) node.classList.add("is-out");
+  if (isPicked) node.append(el("span", { className: "ball landed", ariaHidden: "true" }));
+  return node;
+}
+
+function feedback() {
+  const { picked, question, match } = state.session;
+  const correct = picked === question.answer;
+  return el("section", { className: "feedback", ariaLive: "polite" },
+    el("h2", {}, correct ? "Your point" : `Out. It's ${question.answer}`),
+    el("p", {}, question.why),
+    sourceLink(question.source),
+    el("button", { type: "button", id: "next", className: "primary", onclick: advance }, match.winner === null ? "Next point" : "See the result"));
+}
+
+function matchView() {
+  const { match, question, options, picked, callText, playerId } = state.session;
+  const player = DATA.players.find(({ id }) => id === playerId);
+  return el("div", { className: "match" },
+    el("div", { className: "match-top" },
+      scoreboard(match),
+      el("div", { className: "match-side" },
+        player ? el("p", { className: "subject" }, `Quiz: ${player.name}`) : null,
+        button("End match", "quiet", endSession))),
+    el("p", { className: callText.startsWith("Break point") ? "call is-break-point" : "call" }, callText),
+    el("h1", { id: "question", tabIndex: -1 }, question.text),
+    el("div", { className: "court" },
+      el("div", { className: "zones", role: "group", ariaLabel: "Answers" }, ...options.map(zone)),
+      el("div", { className: "net", ariaHidden: "true" }),
+      el("div", { className: "your-side", ariaHidden: "true" }, picked ? "" : el("span", { className: "ball" }))),
+    picked ? feedback() : null);
+}
+
+function endSession() {
+  state.session = null;
+  render();
+}
+
+function resultView() {
+  const { match, missed, asked, correctCount, playerId } = state.session;
+  const won = match.winner === YOU;
+  const unit = match.format === "game" ? "Game" : "Game and set";
+  const uniqueMissed = [...new Set(missed)];
+  return el("div", { className: "result" },
+    el("h1", {}, won ? `${unit}, you` : `${unit}, opponent`),
+    el("p", {}, `${match.format === "set" ? `You finished ${match.games[YOU]}–${match.games[OPPONENT]}. ` : ""}You got ${correctCount} of ${asked.length} right.`),
+    uniqueMissed.length ? el("section", { className: "missed" },
+      el("h2", {}, "Worth another look"),
+      el("p", {}, "These will come up again next time you play."),
+      el("dl", {}, ...uniqueMissed.flatMap(({ text, answer: correctAnswer, why }) => [
+        el("dt", {}, text), el("dd", {}, el("strong", {}, correctAnswer), ` ${why}`),
+      ]))) : null,
+    el("div", { className: "actions" },
+      button("Play again", "primary", () => startSession(playerId)),
+      button("Change quiz", "secondary", endSession)));
+}
+
+// Top 10
+
+function playerRow(player) {
+  const facts = [
+    ["Best at the AO", `${player.ao.result} (${player.ao.years})`],
+    ["Singles titles", `${player.titles}, including ${player.majors} major${player.majors === 1 ? "" : "s"}`],
+    ["Coach", player.coach],
+    ["Plays", `${player.plays}, ${player.height}`],
+  ];
+  return el("li", { className: "player" },
+    el("div", { className: "player-id" },
+      el("span", { className: "rank" }, String(player.rank)),
+      el("div", {},
+        el("h2", {}, player.name),
+        el("p", { className: "player-meta" }, `${player.country}, ${player.points.toLocaleString("en-AU")} points`))),
+    el("div", { className: "player-about" },
+      el("p", {}, player.style),
+      el("dl", {}, ...facts.map(([term, detail]) => el("div", {}, el("dt", {}, term), el("dd", {}, detail))))),
+    el("div", { className: "player-news" },
+      el("h3", {}, "Latest news"),
+      ...player.news.map(({ date, text, source }) => el("div", { className: "news-item" },
+        el("p", {}, text), el("p", { className: "news-meta" }, sourceLink(source, date)))),
+      button("Quiz me on this player", "secondary", () => startSession(player.id))));
+}
+
+function playersView() {
+  const tourButton = (tour, label) => {
+    const node = button(label, "tour", () => {
+      state.tour = tour;
+      render();
+    });
+    node.setAttribute("aria-pressed", state.tour === tour);
+    return node;
+  };
+  return el("div", { className: "players" },
+    el("div", { className: "players-top" },
+      el("div", {},
+        el("h1", {}, "The top 10"),
+        el("p", {}, `Rankings from ${DATA.rankingsDate}. `, sourceLink(DATA.rankingsSource))),
+      el("div", { className: "tours", role: "group", ariaLabel: "Tour" }, tourButton("ATP", "Men (ATP)"), tourButton("WTA", "Women (WTA)"))),
+    el("ol", {}, ...DATA.players.filter(({ tour }) => tour === state.tour).map(playerRow)));
+}
+
+document.querySelectorAll(".nav-link").forEach((link) => {
+  link.addEventListener("click", () => show(link.dataset.view));
+});
+
+document.addEventListener("keydown", (event) => {
+  const { session, view } = state;
+  if (view !== "play" || !session || session.picked || session.match.winner !== null) return;
+  if (event.metaKey || event.ctrlKey || event.altKey) return;
+  const option = session.options[Number(event.key) - 1];
+  if (option) answer(option);
+});
+
+document.getElementById("footer").textContent =
+  `Facts and news last updated ${DATA.lastUpdated}. A fan project, not affiliated with Tennis Australia or the Australian Open.`;
+
+render();
