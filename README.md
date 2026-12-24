@@ -28,4 +28,6 @@ Then run the tests, which also check the data (Node 18 or later):
 node --test tests/*.test.js
 ```
 
+The same tests run on every pull request, and must pass before it can be merged into `main`.
+
 A fan project, not affiliated with Tennis Australia or the Australian Open.
