@@ -63,6 +63,16 @@ test("each tour has ranks 1 to 10 in points order, with news", () => {
   });
 });
 
+test("every news story and key date is complete", () => {
+  assert.ok(DATA.stories.some(({ ao }) => ao));
+  assert.ok(DATA.stories.some(({ ao }) => !ao));
+  DATA.stories.forEach(({ title, text, source }) => {
+    assert.ok(title && text, title);
+    assert.equal(new URL(source).protocol, "https:", title);
+  });
+  [...DATA.stories, ...DATA.keyDates].forEach(({ date }) => assert.match(date, /^\d{4}-\d{2}-\d{2}$/));
+});
+
 test("right answers are spaced out and wrong ones are due at once", () => {
   const once = Review.record({}, "q", true, 0);
   assert.equal(once.q.due, DAY);

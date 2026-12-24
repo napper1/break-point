@@ -38,6 +38,7 @@ function render() {
     if (link.dataset.view === state.view) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   });
+  if (state.view === "news") return main.replaceChildren(newsView());
   if (state.view === "players") return main.replaceChildren(playersView());
   if (!state.session) return main.replaceChildren(startView());
   main.replaceChildren(state.session.match.winner === null || state.session.picked ? matchView() : resultView());
@@ -260,6 +261,50 @@ function resultView() {
     el("div", { className: "actions" },
       button("Play again", "primary", () => startSession(playerId)),
       button("Change quiz", "secondary", endSession)));
+}
+
+// News
+
+const formatDate = (date, options) => new Date(date).toLocaleDateString("en-AU", { timeZone: "UTC", ...options });
+
+const newestFirst = (stories) => [...stories].sort((a, b) => b.date.localeCompare(a.date));
+
+function countdown() {
+  const melbourneMidnight = new Date(`${DATA.tournamentStart}T00:00:00+11:00`);
+  const days = Math.ceil((melbourneMidnight - Date.now()) / (24 * 60 * 60 * 1000));
+  if (days < 1) return null;
+  return el("p", { className: "countdown" }, days === 1 ? "1 day to go" : `${days} days to go`);
+}
+
+function storyItem({ title, text, date, source }) {
+  return el("article", { className: "story" },
+    el("h3", {}, title),
+    el("p", {}, text),
+    el("p", { className: "news-meta" }, `${formatDate(date, { day: "numeric", month: "long" })}. `, sourceLink(source, "Read more")));
+}
+
+function storySection(title, stories) {
+  return el("section", { className: "stories" }, el("h2", {}, title), ...newestFirst(stories).map(storyItem));
+}
+
+function keyDatesPanel() {
+  return el("aside", { className: "key-dates" },
+    el("h2", {}, "Australian Open 2027"),
+    countdown(),
+    el("dl", {}, ...DATA.keyDates.map(({ date, text }) => el("div", {},
+      el("dt", {}, formatDate(date, { weekday: "short", day: "numeric", month: "short" })),
+      el("dd", {}, text)))));
+}
+
+function newsView() {
+  return el("div", { className: "news" },
+    el("div", { className: "news-top" },
+      el("h1", {}, "Tennis news"),
+      el("p", {}, `Last updated ${DATA.lastUpdated}.`)),
+    el("div", { className: "news-stories" },
+      storySection("Australian Open", DATA.stories.filter(({ ao }) => ao)),
+      storySection("Around the tours", DATA.stories.filter(({ ao }) => !ao))),
+    keyDatesPanel());
 }
 
 // Top 10

@@ -9,6 +9,7 @@ Open `index.html` in a browser to play. Progress is saved in that browser.
 All content is in `data/data.js`:
 
 - `lastUpdated` and `rankingsDate` are shown in the app.
+- `stories` and `keyDates` fill the News tab. Mark Australian Open stories with `ao: true`.
 - `players` drives the top 10 screen, and questions about rankings, titles, coaches and results are generated from it.
 - `questions` holds the handwritten questions. Give each a unique `id`, and use a new `id` if the answer changes.
 
