@@ -1,5 +1,7 @@
 const WIKI = "https://en.wikipedia.org/wiki/";
 const AO = WIKI + "Australian_Open";
+const AO_NEWS = "https://ausopen.com/articles/news/";
+const UP_TO_DATE = "https://tennisuptodate.com/";
 const AO_2027 = WIKI + "2027_Australian_Open";
 const ATP_2026 = WIKI + "2026_ATP_Tour";
 const WTA_2026 = WIKI + "2026_WTA_Tour";
@@ -25,6 +27,38 @@ const DATA = {
   lastUpdated: "24 December 2026",
   rankingsDate: "7 December 2026",
   rankingsSource: WIKI + "Current_tennis_rankings",
+
+  tournamentStart: "2027-01-17",
+
+  keyDates: [
+    { date: "2027-01-10", text: "Opening Week starts with Kids Tennis Day" },
+    { date: "2027-01-11", text: "Qualifying begins" },
+    { date: "2027-01-13", text: "1 Point Slam, with A$1 million for the winner" },
+    { date: "2027-01-14", text: "Main draw announced" },
+    { date: "2027-01-16", text: "Opening Ceremony at Rod Laver Arena" },
+    { date: "2027-01-17", text: "Main draw play begins" },
+    { date: "2027-01-30", text: "Women's singles final" },
+    { date: "2027-01-31", text: "Men's singles final" },
+  ],
+
+  // Shown newest first. Set ao to true for Australian Open stories.
+  stories: [
+    { date: "2026-12-24", ao: true, title: "Qualifying wildcards settled, with 16 going to Australians", text: "Max Purcell, James McCabe and 18-year-old Tahlia Kokkinis are among the locals who will play for a main draw place. For Purcell it's a first major since the 2024 US Open. Reigning junior champions Ziga Sesko and Ksenia Efremova also get in. Qualifying starts on 11 January.", source: AO_NEWS + "fifteen-aussies-among-ao-2027-qualifying-wildcards" },
+    { date: "2026-12-23", ao: true, title: "Fonseca pulls out of Brisbane and is in doubt for Melbourne", text: "João Fonseca has a left knee problem that dates from the start of pre-season. The Brazilian says he is skipping Brisbane to give himself the best chance of playing the Australian Open. He also missed Brisbane last year, and has slipped from a high of No. 24 to No. 46.", source: UP_TO_DATE + "atp/history-repeats-itself-for-joao-fonseca-as-another-injury-setback-casts-doubt-over-australian-open" },
+    { date: "2026-12-23", ao: true, title: "Cruz Hewitt gets an Adelaide wildcard before his Melbourne debut", text: "The 18-year-old will warm up for his first Grand Slam main draw at the tournament that made his father's name. Lleyton won Adelaide in 1998 as a wildcard ranked No. 550. Thanasi Kokkinakis, Rinky Hijikata and Storm Hunter have Adelaide wildcards too.", source: UP_TO_DATE + "atp/history-repeating-itself-cruz-hewitt-handed-adelaide-wildcard-29-years-after-fathers-famous-triumph" },
+    { date: "2026-12-19", ao: true, title: "Alcaraz to defend his title without a warm-up tournament", text: "The champion's schedule has only exhibitions before Melbourne: the Six Kings Slam in Riyadh, then Casper Ruud on 12 January and Alex de Minaur on 14 January at Melbourne Park. He is also down to play the 1 Point Slam in between.", source: ALCARAZ_SCHEDULE },
+    { date: "2026-12-18", ao: true, title: "Berrettini out of the Australian Open", text: "Matteo Berrettini says his elbow is still not fully healed and needs more rest. The former world No. 6 finished the season 22–18. He joins fellow Italian Jannik Sinner, who is recovering from knee surgery, on the sidelines.", source: "https://www.atptour.com/en/news/berrettini-australian-open-2027-withdrawal" },
+    { date: "2026-12-18", ao: true, title: "No singles wildcard for Kyrgios, who didn't apply", text: "Tennis Australia's Paul Kilderry says Nick Kyrgios did not ask for a singles wildcard. The last two men's places went to Matthew Dellavedova and Tristan Schoolkate.", source: "https://ianslive.in/no-kyrgios-in-australian-open-wildcard-entries-as-he-didnt-apply-for-it--20261218115907" },
+    { date: "2026-12-18", ao: true, title: "One women's wildcard left, and the talk is of Serena Williams", text: "Fifteen of the 16 main draw wildcards are taken, with Maddison Inglis and Elena Micic the latest women to receive one. The last is widely believed to be held for Williams, 45, if she decides to play. Nothing has been confirmed. She won the title seven times.", source: "https://au.news.yahoo.com/australian-open-wildcards-players-secured-033825539.html" },
+    { date: "2026-12-15", ao: true, title: "Djokovic picks Adelaide to prepare for another shot at No. 25", text: "Novak Djokovic, 39, will play Adelaide from 11 January for the first time since 2023, the last year he won the Australian Open. He went into the 2026 Open without a warm-up event and lost the final to Alcaraz.", source: "https://www.thestar.com.my/sport/tennis/2026/12/15/tennis-djokovic-to-kick-off-2027-season-in-adelaide" },
+    { date: "2026-12-11", ao: true, title: "Barty to headline the Opening Ceremony", text: "Ash Barty returns to Rod Laver Arena on 16 January for a tribute to Australian tennis, joined by Pat Rafter, Lleyton Hewitt and Sam Stosur. Delta Goodrem will perform. Tickets start at $79.", source: AO_NEWS + "ash-barty-lead-celebration-aussie-tennis-ao-2027-opening-ceremony" },
+    { date: "2026-12-09", ao: true, title: "Entry lists show 99 of the top 100 men and 97 of the top 100 women", text: "Zverev and Alcaraz are expected to be the top two men's seeds. Defending champion Rybakina leads the women, ahead of Andreeva and Sabalenka. De Minaur is the highest-ranked Australian at No. 11.", source: AO_NEWS + "australian-open-2027-entry-lists-revealed" },
+    { date: "2026-12-24", ao: false, title: "Sabalenka, Rybakina and Świątek play over Christmas in Korea", text: "The Six is a three-day exhibition near Seoul from 25 to 27 December. Sabalenka opens against Naomi Osaka, and Świątek against Jasmine Paolini. Rybakina and Andreeva go straight to the semifinals. No ranking points are on offer.", source: UP_TO_DATE + "wta/how-to-watch-the-six-as-sabalenka-swiatek-and-rybakina-join-christmas-tennis-showdown" },
+    { date: "2026-12-24", ao: false, title: "Świątek's coach on rebuilding her serve", text: "Francisco Roig says Świątek told him early in their partnership that she no longer knew how to serve. She won about 74% of her service games in 2026, down from 83% in 2024. They have been changing her motion and ball toss, starting with the second serve.", source: UP_TO_DATE + "wta/i-dont-know-how-to-serve-anymore-iga-swiateks-coach-reveals-the-extent-of-her-struggles" },
+    { date: "2026-12-23", ao: false, title: "Roddick: Jódar won't surprise anyone next year", text: "Rafael Jódar began 2026 ranked No. 168 and ended it at No. 10. Andy Roddick expects opponents to be ready for him now, and says a better-placed first serve and a quicker second serve are the next steps.", source: UP_TO_DATE + "atp/hes-not-going-to-sneak-up-on-anyone-next-year-andy-roddick-issues-stark-warning-to-rafael-jodar" },
+    { date: "2026-12-23", ao: false, title: "Sabalenka wants line judges back", text: "The world No. 3 says electronic calls are accurate but take some of the drama and emotion out of matches, along with people's jobs. Live electronic line calling is now standard on both tours.", source: UP_TO_DATE + "wta/more-accuracy-less-drama-aryna-sabalenka-questions-what-tennis-is-losing-to-technology" },
+    { date: "2026-12-23", ao: false, title: "Pegula on why the women's tour has no Alcaraz or Sinner", text: "Jessica Pegula says those two are simply better at everything than the rest of the men's field, while no one in the women's game is beating everybody. She starts her season in Brisbane.", source: UP_TO_DATE + "wta/theyre-just-a-lot-better-at-everything-jessica-pegula-explains-why-the-wta-tour-has-no-alcaraz-or-sinner-equivalent" },
+  ],
 
   categories: [
     { id: "news", name: "Latest news" },
@@ -106,6 +140,7 @@ const DATA = {
       style: "Showman with a big serve, a whippy forehand and quick hands at the net.",
       ao: { result: "Quarterfinal", years: "2019" }, source: WIKI + "Frances_Tiafoe",
       news: [
+        { date: "1 December 2026", text: "Will play Arthur Fils in a charity match at Melbourne Park on 15 January, two days before the Open starts.", source: AO_NEWS + "ao-opening-week-alcaraz-rybakina-headline-blockbuster-charity-matches" },
         { date: "November 2026", text: "Beat Cobolli on his ATP Finals debut but went out in the group stage. He had reached the US Open semifinals in September.", source: WIKI + "Frances_Tiafoe" },
       ],
     },
