@@ -15,12 +15,14 @@ If you add a file that the app loads, add it to `ASSETS` in `sw.js` too. The tes
 
 ## Updating the news and rankings
 
-All content is in `data/data.js`:
+Most content is in `data/data.js`:
 
 - `lastUpdated` and `rankingsDate` are shown in the app.
 - `stories` and `keyDates` fill the News tab. Mark Australian Open stories with `ao: true`.
 - `players` drives the top 10 screen, and questions about rankings, titles, coaches and results are generated from it.
 - `questions` holds the handwritten questions. Give each a unique `id`, and use a new `id` if the answer changes.
+
+Player profiles are in `data/profiles.js`: Grand Slam results, 2026 titles, facts and each player's `schedule` before the Australian Open. Past events are hidden automatically.
 
 Then run the tests, which also check the data (Node 18 or later):
 

@@ -3,9 +3,11 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const DATA = require("../data/data.js");
+const PROFILES = require("../data/profiles.js");
 const Scoring = require("../js/scoring.js");
 const Questions = require("../js/questions.js");
 const Review = require("../js/review.js");
+const Profile = require("../js/profile.js");
 
 const DAY = 24 * 60 * 60 * 1000;
 const play = (format, winners) => [...winners].reduce((match, winner) => Scoring.awardPoint(match, Number(winner)), Scoring.newMatch(format));
@@ -63,6 +65,44 @@ test("each tour has ranks 1 to 10 in points order, with news", () => {
     players.slice(1).forEach((player, index) => assert.ok(player.points <= players[index].points, player.id));
     players.forEach(({ id, news }) => assert.ok(news.length, id));
   });
+});
+
+test("every player's profile agrees with their top 10 entry", () => {
+  const names = { W: "Champion", F: "Runner-up", SF: "Semifinal", QF: "Quarterfinal", "4R": "Fourth round", "3R": "Third round", "2R": "Second round", "1R": "First round" };
+  assert.deepEqual(Object.keys(PROFILES).sort(), DATA.players.map(({ id }) => id).sort());
+  DATA.players.forEach(({ id, majors, ao }) => {
+    const rows = Profile.slamRows(PROFILES[id]);
+    rows.forEach(({ year, results }) => {
+      assert.equal(results.length, 4, `${id} ${year}`);
+      results.forEach((result) => assert.match(result, /^(W|F|SF|QF|[1-4]R|Q[1-3]|-)$/, `${id} ${year}`));
+    });
+    assert.equal(rows.flatMap(({ results }) => results).filter((result) => result === "W").length, majors, id);
+    const best = Object.keys(names).find((result) => rows.some(({ results }) => results[0] === result));
+    const bestYears = rows.filter(({ results }) => results[0] === best).map(({ year }) => year).reverse();
+    assert.deepEqual([names[best], bestYears.join(", ")], [ao.result, ao.years], id);
+  });
+});
+
+test("every scheduled event is complete and in date order", () => {
+  Object.entries(PROFILES).forEach(([id, { schedule, out, facts }]) => {
+    assert.ok(facts.length, id);
+    assert.ok(schedule.length || out, id);
+    schedule.forEach(({ from, to, event, detail, source }) => {
+      assert.ok(event && detail && from <= to && to < DATA.tournamentStart, `${id} ${event}`);
+      assert.equal(new URL(source).protocol, "https:", `${id} ${event}`);
+    });
+    assert.deepEqual(schedule.map(({ from }) => from), schedule.map(({ from }) => from).sort(), id);
+  });
+});
+
+test("profiles work out age, points to defend and upcoming events", () => {
+  assert.equal(Profile.age("2000-01-17", new Date(2027, 0, 16)), 26);
+  assert.equal(Profile.age("2000-01-17", new Date(2027, 0, 17)), 27);
+  const profile = { slams: { 2026: "SF - - -" }, schedule: [{ to: "2027-01-04" }, { to: "2027-01-10" }] };
+  assert.equal(Profile.pointsToDefend("ATP", profile, 2026), 800);
+  assert.equal(Profile.pointsToDefend("WTA", profile, 2026), 780);
+  assert.equal(Profile.pointsToDefend("ATP", profile, 2025), 0);
+  assert.deepEqual(Profile.upcoming(profile, "2027-01-05"), [{ to: "2027-01-10" }]);
 });
 
 test("every news story and key date is complete", () => {

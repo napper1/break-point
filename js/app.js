@@ -2,6 +2,9 @@ const STORAGE_KEY = "break-point-progress";
 const YOU = 0;
 const OPPONENT = 1;
 const REFRESH_AFTER_MS = 60 * 60 * 1000;
+const PROFILE_HASH = "#player-";
+const RECENT_YEARS = 6;
+const DEFENDING_YEAR = Number(DATA.tournamentStart.slice(0, 4)) - 1;
 
 const loadedAt = Date.now();
 const main = document.getElementById("main");
@@ -10,6 +13,7 @@ const allQuestions = Questions.all(DATA);
 const state = {
   view: "play",
   tour: "ATP",
+  profileId: null,
   category: "all",
   format: "game",
   progress: JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}"),
@@ -41,12 +45,18 @@ function render() {
     else link.removeAttribute("aria-current");
   });
   if (state.view === "news") return main.replaceChildren(newsView());
-  if (state.view === "players") return main.replaceChildren(playersView());
+  if (state.view === "players") return main.replaceChildren(state.profileId ? profileView() : playersView());
   if (!state.session) return main.replaceChildren(startView());
   main.replaceChildren(state.session.match.winner === null || state.session.picked ? matchView() : resultView());
 }
 
+function clearProfile() {
+  state.profileId = null;
+  if (window.location.hash) window.history.replaceState(null, "", window.location.pathname);
+}
+
 function show(view) {
+  clearProfile();
   state.view = view;
   render();
   window.scrollTo(0, 0);
@@ -105,6 +115,7 @@ function resetProgress() {
 // Match
 
 function startSession(playerId = null) {
+  clearProfile();
   state.session = {
     playerId,
     match: Scoring.newMatch(playerId ? "game" : state.format),
@@ -318,11 +329,11 @@ function playerRow(player) {
     ["Coach", player.coach],
     ["Plays", `${player.plays}, ${player.height}`],
   ];
-  return el("li", { className: "player" },
+  return el("li", { className: "player", id: `row-${player.id}` },
     el("div", { className: "player-id" },
       el("span", { className: "rank" }, String(player.rank)),
       el("div", {},
-        el("h2", {}, player.name),
+        el("h2", {}, el("a", { href: PROFILE_HASH + player.id }, player.name)),
         el("p", { className: "player-meta" }, `${player.country}, ${player.points.toLocaleString("en-AU")} points`))),
     el("div", { className: "player-about" },
       el("p", {}, player.style),
@@ -331,7 +342,9 @@ function playerRow(player) {
       el("h3", {}, "Latest news"),
       ...player.news.map(({ date, text, source }) => el("div", { className: "news-item" },
         el("p", {}, text), el("p", { className: "news-meta" }, sourceLink(source, date)))),
-      button("Quiz me on this player", "secondary", () => startSession(player.id))));
+      el("div", { className: "actions" },
+        el("a", { href: PROFILE_HASH + player.id, className: "secondary", ariaLabel: `Full profile of ${player.name}` }, "Full profile"),
+        button("Quiz me on this player", "secondary", () => startSession(player.id)))));
 }
 
 function playersView() {
@@ -351,6 +364,123 @@ function playersView() {
       el("div", { className: "tours", role: "group", ariaLabel: "Tour" }, tourButton("ATP", "Men (ATP)"), tourButton("WTA", "Women (WTA)"))),
     el("ol", {}, ...DATA.players.filter(({ tour }) => tour === state.tour).map(playerRow)));
 }
+
+// Player profile
+
+const RESULT_NAMES = { W: "Won", F: "Final", SF: "Semi", QF: "Quarter", "-": "–" };
+
+const definitionList = (rows) =>
+  el("dl", {}, ...rows.filter(([, detail]) => detail).map(([term, detail]) => el("div", {}, el("dt", {}, term), el("dd", {}, detail))));
+
+function formatRange(from, to) {
+  const end = formatDate(to, { day: "numeric", month: "short" });
+  if (from === to) return end;
+  return `${formatDate(from, from.slice(0, 7) === to.slice(0, 7) ? { day: "numeric" } : { day: "numeric", month: "short" })}–${end}`;
+}
+
+function schedulePanel(player, profile) {
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "Australia/Melbourne" });
+  const events = Profile.upcoming(profile, today).map(({ from, to, event, detail, source }) =>
+    el("li", {},
+      el("span", { className: "event-date" }, formatRange(from, to)),
+      el("div", {}, el("strong", {}, event), el("p", {}, detail), sourceLink(source))));
+  const drawDate = DATA.keyDates.find(({ text }) => text.startsWith("Main draw announced")).date;
+  const start = el("li", { className: "event-main" },
+    el("span", { className: "event-date" }, formatDate(DATA.tournamentStart, { day: "numeric", month: "short" })),
+    el("div", {}, el("strong", {}, "Australian Open begins"),
+      el("p", {}, `Match times and opponents aren't known until the draw on ${formatDate(drawDate, { day: "numeric", month: "long" })}.`)));
+  return el("section", { className: "schedule" },
+    el("h2", {}, "The road to Melbourne"),
+    profile.out ? el("p", {}, profile.out) : el("ol", {}, ...events, start));
+}
+
+function slamTable(profile) {
+  const rows = Profile.slamRows(profile).map(({ year, results }, index) =>
+    el("tr", { hidden: index >= RECENT_YEARS },
+      el("th", { scope: "row" }, String(year)),
+      ...results.map((result) => el("td", { className: `result-${Profile.resultKind(result)}` }, RESULT_NAMES[result] ?? result))));
+  const table = el("table", { className: "slams" },
+    el("thead", {}, el("tr", {}, ...["Year", "Australian", "French", "Wimbledon", "US"].map((name) => el("th", { scope: "col" }, name)))),
+    el("tbody", {}, ...rows));
+  const showAll = button("Show earlier years", "quiet", () => {
+    rows.forEach((row) => { row.hidden = false; });
+    showAll.remove();
+  });
+  return el("section", { className: "slam-results" },
+    el("h2", {}, "Grand Slam results"),
+    table,
+    el("p", { className: "news-meta" }, "1R to 4R is the round they lost in. Q means qualifying."),
+    rows.length > RECENT_YEARS ? showAll : null);
+}
+
+function profileView() {
+  const player = DATA.players.find(({ id }) => id === state.profileId);
+  const profile = PROFILES[player.id];
+  const neighbour = (step, label) => {
+    const other = DATA.players.find(({ tour, rank }) => tour === player.tour && rank === player.rank + step);
+    return other ? el("a", { href: PROFILE_HASH + other.id }, `${label}: ${other.name}`) : null;
+  };
+  const defending = Profile.pointsToDefend(player.tour, profile, DEFENDING_YEAR);
+  return el("article", { className: "profile" },
+    button("All players", "quiet", showPlayerList),
+    el("header", { className: "profile-top" },
+      el("span", { className: "rank" }, String(player.rank)),
+      el("div", {},
+        el("h1", { id: "profile-name", tabIndex: -1 }, player.name),
+        el("p", {}, `${player.country}, ${player.points.toLocaleString("en-AU")} points`),
+        el("p", { className: "profile-style" }, player.style),
+        button("Quiz me on this player", "primary", () => startSession(player.id)))),
+    el("div", { className: "profile-body" },
+      el("div", { className: "profile-main" },
+        el("section", {}, el("h2", {}, "At the Australian Open"), definitionList([
+          ["Best result", `${player.ao.result} (${player.ao.years})`],
+          ["Win–loss", profile.aoRecord],
+          ["Points to defend", profile.out ? null : `${defending.toLocaleString("en-AU")} from ${DEFENDING_YEAR}`],
+        ])),
+        slamTable(profile),
+        el("section", {}, el("h2", {}, "Worth knowing"), el("ul", {}, ...profile.facts.map((fact) => el("li", {}, fact)))),
+        el("section", {}, el("h2", {}, "Latest news"),
+          ...player.news.map(({ date, text, source }) => el("div", { className: "news-item" },
+            el("p", {}, text), el("p", { className: "news-meta" }, sourceLink(source, date)))))),
+      el("div", { className: "profile-side" },
+        schedulePanel(player, profile),
+        el("section", {}, el("h2", {}, "Career"), definitionList([
+          ["Titles", `${player.titles}, including ${player.majors} major${player.majors === 1 ? "" : "s"}`],
+          ["2026 win–loss", profile.season],
+          ["2026 titles", profile.titles2026.join(", ")],
+          ["Highest rank", `No. ${profile.highRank.rank}, first in ${profile.highRank.date}`],
+          ["Turned pro", String(profile.turnedPro)],
+          ["Coach", player.coach],
+        ])),
+        el("section", {}, el("h2", {}, "The basics"), definitionList([
+          ["Age", String(Profile.age(profile.birthDate, new Date()))],
+          ["Born", profile.birthplace],
+          ["Lives in", profile.base],
+          ["Height", player.height],
+          ["Plays", player.plays],
+        ]), sourceLink(player.source)))),
+    el("nav", { className: "profile-nav", ariaLabel: "Other players" }, neighbour(-1, "Previous"), neighbour(1, "Next")));
+}
+
+function showPlayerList() {
+  const { profileId } = state;
+  show("players");
+  document.getElementById(`row-${profileId}`).scrollIntoView({ block: "center" });
+}
+
+function openFromHash() {
+  const id = window.location.hash.slice(PROFILE_HASH.length);
+  const player = window.location.hash.startsWith(PROFILE_HASH) && DATA.players.find((candidate) => candidate.id === id);
+  if (!player) return state.profileId ? showPlayerList() : undefined;
+  state.view = "players";
+  state.tour = player.tour;
+  state.profileId = player.id;
+  render();
+  window.scrollTo(0, 0);
+  document.getElementById("profile-name").focus({ preventScroll: true });
+}
+
+window.addEventListener("hashchange", openFromHash);
 
 document.querySelectorAll(".nav-link").forEach((link) => {
   link.addEventListener("click", () => show(link.dataset.view));
@@ -378,3 +508,4 @@ document.getElementById("footer").textContent =
   `Facts and news last updated ${DATA.lastUpdated}. A fan project, not affiliated with Tennis Australia or the Australian Open.`;
 
 render();
+openFromHash();
