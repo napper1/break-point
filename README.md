@@ -2,7 +2,16 @@
 
 An Australian Open quiz scored like a tennis match. Plain HTML, CSS and JavaScript, with no build step.
 
-Open `index.html` in a browser to play. Progress is saved in that browser.
+Play at https://napper1.github.io/break-point/, or open `index.html` in a browser. Progress is saved in that browser.
+
+## Installing on a phone
+
+- **iPhone:** open the link in Safari, tap Share, then Add to Home Screen.
+- **Android:** open the link in Chrome, then choose Install app from the menu.
+
+It works offline after the first visit and picks up new content when it's opened online. Merging to `main` publishes the site.
+
+If you add a file that the app loads, add it to `ASSETS` in `sw.js` too. The tests check this.
 
 ## Updating the news and rankings
 
