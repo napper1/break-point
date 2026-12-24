@@ -1,4 +1,5 @@
 const STORAGE_KEY = "break-point-progress";
+const SAVED_KEY = "break-point-saved";
 const YOU = 0;
 const OPPONENT = 1;
 const REFRESH_AFTER_MS = 60 * 60 * 1000;
@@ -17,6 +18,7 @@ const state = {
   category: "all",
   format: "game",
   progress: JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}"),
+  saved: JSON.parse(localStorage.getItem(SAVED_KEY) ?? "[]"),
   session: null,
 };
 
@@ -39,12 +41,36 @@ function saveProgress(progress) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
 }
 
+function toggleSaved(question) {
+  state.saved = Saved.has(state.saved, question.id)
+    ? Saved.remove(state.saved, question.id)
+    : Saved.add(state.saved, question, Date.now());
+  localStorage.setItem(SAVED_KEY, JSON.stringify(state.saved));
+}
+
+function saveButton(question, onToggle = () => {}) {
+  const node = button("", "secondary save", () => {
+    toggleSaved(question);
+    update();
+    onToggle();
+  });
+  const update = () => {
+    const isSaved = Saved.has(state.saved, question.id);
+    node.textContent = isSaved ? "Saved" : "Save";
+    node.setAttribute("aria-pressed", isSaved);
+    node.setAttribute("aria-label", `${node.textContent}: ${question.text}`);
+  };
+  update();
+  return node;
+}
+
 function render() {
   document.querySelectorAll(".nav-link").forEach((link) => {
     if (link.dataset.view === state.view) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   });
   if (state.view === "news") return main.replaceChildren(newsView());
+  if (state.view === "saved") return main.replaceChildren(savedView());
   if (state.view === "players") return main.replaceChildren(state.profileId ? profileView() : playersView());
   if (!state.session) return main.replaceChildren(startView());
   main.replaceChildren(state.session.match.winner === null || state.session.picked ? matchView() : resultView());
@@ -231,7 +257,9 @@ function feedback() {
     el("h2", {}, correct ? "Your point" : `Out. It's ${question.answer}`),
     el("p", {}, question.why),
     sourceLink(question.source),
-    el("button", { type: "button", id: "next", className: "primary", onclick: advance }, match.winner === null ? "Next point" : "See the result"));
+    el("div", { className: "actions" },
+      el("button", { type: "button", id: "next", className: "primary", onclick: advance }, match.winner === null ? "Next point" : "See the result"),
+      saveButton(question)));
 }
 
 function matchView() {
@@ -268,8 +296,9 @@ function resultView() {
     uniqueMissed.length ? el("section", { className: "missed" },
       el("h2", {}, "Worth another look"),
       el("p", {}, "These will come up again next time you play."),
-      el("dl", {}, ...uniqueMissed.flatMap(({ text, answer: correctAnswer, why }) => [
-        el("dt", {}, text), el("dd", {}, el("strong", {}, correctAnswer), ` ${why}`),
+      el("dl", {}, ...uniqueMissed.flatMap((question) => [
+        el("dt", {}, question.text),
+        el("dd", {}, el("strong", {}, question.answer), ` ${question.why}`, saveButton(question)),
       ]))) : null,
     el("div", { className: "actions" },
       button("Play again", "primary", () => startSession(playerId)),
@@ -363,6 +392,43 @@ function playersView() {
         el("p", {}, `Rankings from ${DATA.rankingsDate}. `, sourceLink(DATA.rankingsSource))),
       el("div", { className: "tours", role: "group", ariaLabel: "Tour" }, tourButton("ATP", "Men (ATP)"), tourButton("WTA", "Women (WTA)"))),
     el("ol", {}, ...DATA.players.filter(({ tour }) => tour === state.tour).map(playerRow)));
+}
+
+// Saved questions
+
+function savedItem(entry, onToggle) {
+  return el("li", { className: "saved-item" },
+    el("div", {},
+      el("h2", {}, entry.text),
+      el("p", { className: "saved-answer" }, entry.answer),
+      el("p", {}, entry.why),
+      el("p", { className: "news-meta" }, `Saved ${new Date(entry.savedAt).toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric" })}. `, sourceLink(entry.source))),
+    saveButton(entry, onToggle));
+}
+
+function savedView() {
+  const heading = el("h1", {}, "Saved questions");
+  if (!state.saved.length) {
+    return el("div", { className: "saved" }, heading,
+      el("p", {}, "Nothing saved yet. After you answer a question, choose Save to keep it here with its answer."),
+      button("Start a quiz", "primary", () => show("play")));
+  }
+  const status = el("p", { role: "status" });
+  const list = el("ol", {});
+  const updateStatus = (query) => {
+    const count = state.saved.length;
+    status.textContent = query.trim() ? `${Saved.search(state.saved, query).length} of ${count} match` : `${count} saved on this device`;
+  };
+  // An unsaved question stays listed until the next search or visit, so it can be saved again.
+  const update = (query) => {
+    updateStatus(query);
+    list.replaceChildren(...Saved.search(state.saved, query).map((entry) => savedItem(entry, () => updateStatus(query))));
+  };
+  update("");
+  return el("div", { className: "saved" }, heading,
+    el("label", { className: "search" }, "Search",
+      el("input", { type: "search", autocomplete: "off", oninput: ({ target }) => update(target.value) })),
+    status, list);
 }
 
 // Player profile

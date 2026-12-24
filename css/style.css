@@ -62,6 +62,8 @@ main { flex: 1; padding-block: 1.5rem 3rem; }
 .primary:hover { background: var(--court); border-color: var(--court); }
 .secondary { background: none; border: 2px solid var(--ink); }
 .secondary:hover { background: var(--ink); color: white; }
+.save { padding: 0.4rem 0.9rem; }
+.save[aria-pressed="true"] { background: var(--ball); color: var(--ink); }
 .quiet { background: none; border: 0; padding: 0.5rem 0; text-decoration: underline; text-underline-offset: 0.2em; }
 .source { font-size: 0.9375rem; }
 
@@ -114,11 +116,13 @@ legend { padding: 0; margin-bottom: 0.5rem; font-weight: 700; }
 
 .feedback { display: grid; justify-items: start; gap: 0.6rem; margin-top: 1.25rem; }
 .feedback h2 { font-size: 1.625rem; }
-.feedback .primary { margin-top: 0.5rem; scroll-margin-bottom: 1rem; }
+.feedback .actions { margin-top: 0.5rem; }
+.feedback .primary { scroll-margin-bottom: 1rem; }
 
 /* Result */
 .result { display: grid; gap: 1.25rem; max-width: 44rem; margin-inline: auto; }
 .missed h2 { font-size: 1.5rem; }
+.missed .save { display: block; margin-top: 0.5rem; }
 .missed dt { margin-top: 1rem; font-weight: 600; }
 .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 
@@ -155,6 +159,16 @@ legend { padding: 0; margin-bottom: 0.5rem; font-weight: 700; }
 .player dt { font-weight: 600; }
 .player h3 { font-size: 1.0625rem; }
 .player .secondary { justify-self: start; padding: 0.4rem 0.9rem; }
+
+/* Saved questions */
+.saved { display: grid; justify-items: start; gap: 1rem; max-width: 48rem; }
+.saved ol { width: 100%; list-style: none; }
+.saved-item { display: grid; grid-template-columns: 1fr auto; gap: 1rem 1.5rem; align-items: start; padding: 1.25rem 1.5rem; background: var(--surround-light); border-bottom: 4px solid var(--surround); }
+.saved-item > div { display: grid; gap: 0.4rem; }
+.saved-item h2 { font-size: 1.25rem; }
+.saved-answer { font-size: 1.1875rem; font-weight: 700; color: var(--court); }
+.search { display: grid; gap: 0.35rem; width: min(100%, 24rem); font-weight: 600; }
+.search input { width: 100%; padding: 0.6rem 0.75rem; background: white; border: 2px solid var(--ink); border-radius: 4px; color: inherit; font: inherit; font-weight: 400; }
 
 /* Player profile */
 .profile { display: grid; gap: 1.5rem; }
@@ -194,7 +208,10 @@ legend { padding: 0; margin-bottom: 0.5rem; font-weight: 700; }
 }
 
 @media (max-width: 44rem) {
-  .nav-link { margin-left: 0.6rem; }
+  .site-header { display: block; }
+  .site-header nav { display: flex; justify-content: space-between; }
+  .nav-link { margin-left: 0; }
+  .saved-item { padding: 1.25rem 1rem; }
   .start, .news { grid-template-columns: 1fr; }
   .key-dates, .news-stories { grid-column: 1; grid-row: auto; }
   .key-dates { position: static; }

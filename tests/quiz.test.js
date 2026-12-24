@@ -7,6 +7,7 @@ const PROFILES = require("../data/profiles.js");
 const Scoring = require("../js/scoring.js");
 const Questions = require("../js/questions.js");
 const Review = require("../js/review.js");
+const Saved = require("../js/saved.js");
 const Profile = require("../js/profile.js");
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -136,6 +137,22 @@ test("break points ask a hard question when one is left", () => {
   const pick = (wantHard) => Review.next({ questions, progress: {}, asked: [], wantHard, now: 0 }).id;
   assert.equal(pick(true), "hard");
   assert.equal(pick(false), "easy");
+});
+
+test("saved questions keep their answer, newest first, without duplicates", () => {
+  const [first, second] = Questions.all(DATA);
+  const once = Saved.add([], first, 1);
+  const saved = Saved.add(Saved.add(once, first, 2), second, 3);
+  assert.deepEqual(saved.map(({ id, savedAt }) => [id, savedAt]), [[second.id, 3], [first.id, 1]]);
+  assert.equal(saved[1].answer, first.answer);
+  assert.equal(Saved.has(Saved.remove(saved, first.id), first.id), false);
+});
+
+test("searching saved questions ignores case, accents and word order", () => {
+  const saved = Saved.add([], { id: "a", text: "Who won in 2022?", answer: "Iga Świątek", why: "She beat Jabeur." }, 1);
+  assert.equal(Saved.search(saved, "SWIATEK 2022").length, 1);
+  assert.equal(Saved.search(saved, "swiatek 2023").length, 0);
+  assert.equal(Saved.search(saved, " ").length, 1);
 });
 
 test("every file the app loads is saved for offline use", () => {
