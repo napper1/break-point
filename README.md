@@ -2,7 +2,7 @@
 
 An Australian Open quiz scored like a tennis match. Plain HTML, CSS and JavaScript, with no build step.
 
-Play at https://napper1.github.io/break-point/, or open `index.html` in a browser. Progress is saved in that browser.
+Play at https://napper1.github.io/break-point/, or open `index.html` in a browser. Progress and saved questions stay in that browser.
 
 ## Installing on a phone
 
