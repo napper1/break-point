@@ -1,7 +1,9 @@
 const STORAGE_KEY = "break-point-progress";
 const YOU = 0;
 const OPPONENT = 1;
+const REFRESH_AFTER_MS = 60 * 60 * 1000;
 
+const loadedAt = Date.now();
 const main = document.getElementById("main");
 const allQuestions = Questions.all(DATA);
 
@@ -361,6 +363,16 @@ document.addEventListener("keydown", (event) => {
   const option = session.options[Number(event.key) - 1];
   if (option) answer(option);
 });
+
+// Phones keep an installed app open for days, so reload it for fresh news between matches.
+document.addEventListener("visibilitychange", () => {
+  const isOld = Date.now() - loadedAt > REFRESH_AFTER_MS;
+  if (document.visibilityState === "visible" && isOld && !state.session && navigator.onLine) window.location.reload();
+});
+
+if ("serviceWorker" in navigator && window.location.protocol.startsWith("http")) {
+  navigator.serviceWorker.register("sw.js");
+}
 
 document.getElementById("footer").textContent =
   `Facts and news last updated ${DATA.lastUpdated}. A fan project, not affiliated with Tennis Australia or the Australian Open.`;

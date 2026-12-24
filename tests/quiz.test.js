@@ -1,5 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
 const DATA = require("../data/data.js");
 const Scoring = require("../js/scoring.js");
 const Questions = require("../js/questions.js");
@@ -94,4 +96,13 @@ test("break points ask a hard question when one is left", () => {
   const pick = (wantHard) => Review.next({ questions, progress: {}, asked: [], wantHard, now: 0 }).id;
   assert.equal(pick(true), "hard");
   assert.equal(pick(false), "easy");
+});
+
+test("every file the app loads is saved for offline use", () => {
+  const read = (file) => fs.readFileSync(path.join(__dirname, "..", file), "utf8");
+  const assets = [...read("sw.js").match(/const ASSETS = \[([^\]]+)\]/)[1].matchAll(/"([^"]+)"/g)].map(([, file]) => file);
+  const linked = [...read("index.html").matchAll(/(?:src|href)="(?!data:)([^"]+)"/g)].map(([, file]) => file);
+  const icons = JSON.parse(read("manifest.webmanifest")).icons.map(({ src }) => src);
+  [...linked, ...icons].forEach((file) => assert.ok(assets.includes(file), `${file} is missing from ASSETS`));
+  assets.forEach((file) => assert.ok(fs.existsSync(path.join(__dirname, "..", file)), `${file} does not exist`));
 });
