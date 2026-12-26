@@ -64,7 +64,13 @@ function saveButton(question, onToggle = () => {}) {
   return node;
 }
 
+function isPlaying() {
+  const { view, session } = state;
+  return view === "play" && session !== null && (session.match.winner === null || session.picked !== null);
+}
+
 function render() {
+  document.body.classList.toggle("is-playing", isPlaying());
   document.querySelectorAll(".nav-link").forEach((link) => {
     if (link.dataset.view === state.view) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
@@ -73,7 +79,7 @@ function render() {
   if (state.view === "saved") return main.replaceChildren(savedView());
   if (state.view === "players") return main.replaceChildren(state.profileId ? profileView() : playersView());
   if (!state.session) return main.replaceChildren(startView());
-  main.replaceChildren(state.session.match.winner === null || state.session.picked ? matchView() : resultView());
+  main.replaceChildren(isPlaying() ? matchView() : resultView());
 }
 
 function clearProfile() {
