@@ -41,6 +41,7 @@ const UPDATES = [
       "Cobolli is reported to be adding a coach.",
       "Andreeva won the most 6–0 sets on the women's tour in 2026.",
       "Two new quiz questions.",
+      "On phones, the menu is now at the bottom of the screen.",
       "Rankings: no change in either top 10.",
     ],
   },
