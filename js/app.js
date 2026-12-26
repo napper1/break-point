@@ -338,11 +338,26 @@ function keyDatesPanel() {
       el("dd", {}, text)))));
 }
 
+const changeList = (changes) => el("ul", {}, ...changes.map((change) => el("li", {}, change)));
+
+function changesPanel() {
+  const [latest, ...earlier] = DATA.updates;
+  const updateDate = (date) => formatDate(date, { day: "numeric", month: "long" });
+  return el("section", { className: "changes" },
+    el("h2", {}, "What's changed"),
+    el("h3", {}, updateDate(latest.date)),
+    changeList(latest.changes),
+    earlier.length ? el("details", {},
+      el("summary", {}, "Earlier updates"),
+      ...earlier.flatMap(({ date, changes }) => [el("h3", {}, updateDate(date)), changeList(changes)])) : null);
+}
+
 function newsView() {
   return el("div", { className: "news" },
     el("div", { className: "news-top" },
       el("h1", {}, "Tennis news"),
-      el("p", {}, `Last updated ${DATA.lastUpdated}.`)),
+      el("p", {}, `Last updated ${DATA.lastUpdated}.`),
+      changesPanel()),
     el("div", { className: "news-stories" },
       storySection("Australian Open", DATA.stories.filter(({ ao }) => ao)),
       storySection("Around the tours", DATA.stories.filter(({ ao }) => !ao))),

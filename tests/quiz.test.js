@@ -116,6 +116,17 @@ test("every news story and key date is complete", () => {
   [...DATA.stories, ...DATA.keyDates].forEach(({ date }) => assert.match(date, /^\d{4}-\d{2}-\d{2}$/));
 });
 
+test("every update is dated and lists its changes, newest first", () => {
+  const dates = DATA.updates.map(({ date }) => date);
+  assert.deepEqual(dates, [...new Set(dates)].sort().reverse());
+  DATA.updates.forEach(({ date, changes }) => {
+    assert.match(date, /^\d{4}-\d{2}-\d{2}$/);
+    assert.ok(changes.length && changes.every(Boolean), date);
+  });
+  DATA.stories.forEach(({ date, title }) => assert.ok(date <= dates[0], `${title} is newer than the last update`));
+  assert.match(DATA.lastUpdated, /^\d{1,2} [A-Z][a-z]+ \d{4}$/);
+});
+
 test("right answers are spaced out and wrong ones are due at once", () => {
   const once = Review.record({}, "q", true, 0);
   assert.equal(once.q.due, DAY);
