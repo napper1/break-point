@@ -129,6 +129,12 @@ legend { padding: 0; margin-bottom: 0.5rem; font-weight: 700; }
 /* News */
 .news { display: grid; grid-template-columns: minmax(0, 1fr) 19rem; gap: 1.5rem 3.5rem; align-items: start; }
 .news-top { grid-column: 1 / -1; }
+.changes { margin-top: 1.25rem; padding: 1.25rem 1.5rem; background: var(--surround-light); }
+.changes h2 { font-size: 1.5rem; }
+.changes h3 { margin-top: 0.75rem; font-size: 1.0625rem; }
+.changes ul { display: grid; gap: 0.25rem; max-width: 40rem; margin: 0.35rem 0 0; padding-left: 1.25rem; }
+.changes details { margin-top: 1rem; }
+.changes summary { width: fit-content; font-weight: 600; cursor: pointer; }
 .news-stories { display: grid; gap: 2.5rem; grid-column: 1; grid-row: 2; }
 .stories > h2 { font-size: 1.75rem; }
 .story { max-width: 40rem; padding-block: 1.25rem; border-bottom: 2px solid var(--surround-light); }

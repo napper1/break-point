@@ -17,7 +17,8 @@ If you add a file that the app loads, add it to `ASSETS` in `sw.js` too. The tes
 
 Most content is in `data/data.js`:
 
-- `lastUpdated` and `rankingsDate` are shown in the app.
+- `UPDATES` fills "What's changed" on the News tab. Add an entry at the top for each refresh, with a dot point for each change readers would care about. Its date becomes the "last updated" date.
+- `rankingsDate` is shown in the app.
 - `stories` and `keyDates` fill the News tab. Mark Australian Open stories with `ao: true`.
 - `players` drives the top 10 screen, and questions about rankings, titles, coaches and results are generated from it.
 - `questions` holds the handwritten questions. Give each a unique `id`, and use a new `id` if the answer changes.

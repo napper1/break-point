@@ -22,9 +22,40 @@ const FERRERO = "https://www.tennis365.com/tennis-news/ben-shelton-juan-carlos-f
 const ALCARAZ_SCHEDULE = "https://www.tennis365.com/tennis-news/carlos-alcaraz-update-schedule-before-2027-australian-open";
 const SABALENKA_BRISBANE = "https://www.thestar.com.my/sport/tennis/2026/12/09/tennis-sabalenka-will-chase-brisbane-hat-trick-to-begin-2027-season";
 const PEGULA_COUNCIL = "https://en.tennistemple.com/actu/wta-announces-new-calendar-reform-counci/lJS7";
+const DRAPER = "https://www.atptour.com/en/news/draper-december-2026-schedule-update";
+const THE_SIX_RESULTS = UP_TO_DATE + "wta/the-six-exhibition-results-schedule-field-prize-money-and-format";
+const SIX_KINGS = UP_TO_DATE + "atp/six-kings-slam-2026-results-schedule-field-prize-money-history-and-format";
+const COBOLLI_COACH = UP_TO_DATE + "atp/seven-defeats-in-a-row-flavio-cobolli-turns-to-matteo-berrettinis-former-coach-after-dramatic-slump";
+const BAGELS = UP_TO_DATE + "wta/the-bakery-has-a-new-owner-mirra-andreeva-ends-iga-swiateks-four-year-reign-as-wta-bagel-queen";
+const NO_1_RACE = UP_TO_DATE + "wta/lets-see-how-long-shes-going-to-stay-there-aryna-sabalenka-fires-cheeky-warning-to-elena-rybakina-over-world-no-1-spot";
+const SWIATEK_SEASON = UP_TO_DATE + "wta/a-season-to-forget-or-a-blessing-in-disguise-iga-swiatek-explains-why-her-struggles-could-benefit-her";
+
+// Shown under "What's changed" on the News tab, newest first. The top date is the app's "last updated" date.
+const UPDATES = [
+  {
+    date: "2026-12-26",
+    changes: [
+      "Jack Draper is out of the Australian Open.",
+      "Sabalenka and Świątek won their opening matches at The Six in Korea.",
+      "The Six Kings Slam starts in Riyadh on 27 December, with Alcaraz, Zverev, Medvedev and Djokovic.",
+      "Cobolli is reported to be adding a coach.",
+      "Andreeva won the most 6–0 sets on the women's tour in 2026.",
+      "Two new quiz questions.",
+      "Rankings: no change in either top 10.",
+    ],
+  },
+  {
+    date: "2026-12-24",
+    changes: [
+      "Every top 10 player now has a profile page.",
+      "You can save quiz questions and search them later.",
+    ],
+  },
+];
 
 const DATA = {
-  lastUpdated: "24 December 2026",
+  updates: UPDATES,
+  lastUpdated: new Date(UPDATES[0].date).toLocaleDateString("en-AU", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" }),
   rankingsDate: "7 December 2026",
   rankingsSource: WIKI + "Current_tennis_rankings",
 
@@ -43,6 +74,11 @@ const DATA = {
 
   // Shown newest first. Set ao to true for Australian Open stories.
   stories: [
+    { date: "2026-12-24", ao: true, title: "Draper to miss the Australian Open", text: "Jack Draper will skip Australia and start his season in Europe in January. The former world No. 4 last played in Cincinnati in August and has dropped to No. 159, so he had been entered in qualifying. He says his pre-season is going well and he feels stronger every day.", source: DRAPER },
+    { date: "2026-12-26", ao: false, title: "Cobolli reported to be adding a coach after seven straight losses", text: "Italian media say Marco Gulisano, who used to work with Matteo Berrettini, is joining Flavio Cobolli's team. His father, Stefano, is expected to stay on as head coach. Cobolli lost his last seven singles matches of 2026 but still finished at No. 7.", source: COBOLLI_COACH },
+    { date: "2026-12-26", ao: false, title: "Andreeva takes over as queen of the 6–0 set", text: "Mirra Andreeva won 15 sets 6–0 in 2026. Iga Świątek, who had led the women's tour in each of the previous four years, won seven. One of Andreeva's came against Sabalenka at the WTA Finals, where she took 11 games in a row from 1–4 down.", source: BAGELS },
+    { date: "2026-12-25", ao: false, title: "Sabalenka and Świątek win on Christmas Day in Korea", text: "Sabalenka beat Naomi Osaka 6–3, 6–1 at The Six, an exhibition in Incheon. Świątek came from behind in the second set to beat Jasmine Paolini 6–4, 7–5. Sabalenka plays Rybakina and Świątek plays Andreeva in the semifinals on 26 December, with the final a day later.", source: THE_SIX_RESULTS },
+    { date: "2026-12-25", ao: false, title: "Alcaraz, Zverev and Djokovic head to Riyadh", text: "The Six Kings Slam exhibition runs from 27 to 30 December. Zverev opens against Casper Ruud, and Medvedev against Lorenzo Musetti. Alcaraz and Djokovic go straight to the semifinals. The winner can earn US$6 million, but no ranking points.", source: SIX_KINGS },
     { date: "2026-12-24", ao: true, title: "Qualifying wildcards settled, with 16 going to Australians", text: "Max Purcell, James McCabe and 18-year-old Tahlia Kokkinis are among the locals who will play for a main draw place. For Purcell it's a first major since the 2024 US Open. Reigning junior champions Ziga Sesko and Ksenia Efremova also get in. Qualifying starts on 11 January.", source: AO_NEWS + "fifteen-aussies-among-ao-2027-qualifying-wildcards" },
     { date: "2026-12-23", ao: true, title: "Fonseca pulls out of Brisbane and is in doubt for Melbourne", text: "João Fonseca has a left knee problem that dates from the start of pre-season. The Brazilian says he is skipping Brisbane to give himself the best chance of playing the Australian Open. He also missed Brisbane last year, and has slipped from a high of No. 24 to No. 46.", source: UP_TO_DATE + "atp/history-repeats-itself-for-joao-fonseca-as-another-injury-setback-casts-doubt-over-australian-open" },
     { date: "2026-12-23", ao: true, title: "Cruz Hewitt gets an Adelaide wildcard before his Melbourne debut", text: "The 18-year-old will warm up for his first Grand Slam main draw at the tournament that made his father's name. Lleyton won Adelaide in 1998 as a wildcard ranked No. 550. Thanasi Kokkinakis, Rinky Hijikata and Storm Hunter have Adelaide wildcards too.", source: UP_TO_DATE + "atp/history-repeating-itself-cruz-hewitt-handed-adelaide-wildcard-29-years-after-fathers-famous-triumph" },
@@ -52,12 +88,7 @@ const DATA = {
     { date: "2026-12-18", ao: true, title: "One women's wildcard left, and the talk is of Serena Williams", text: "Fifteen of the 16 main draw wildcards are taken, with Maddison Inglis and Elena Micic the latest women to receive one. The last is widely believed to be held for Williams, 45, if she decides to play. Nothing has been confirmed. She won the title seven times.", source: "https://au.news.yahoo.com/australian-open-wildcards-players-secured-033825539.html" },
     { date: "2026-12-15", ao: true, title: "Djokovic picks Adelaide to prepare for another shot at No. 25", text: "Novak Djokovic, 39, will play Adelaide from 11 January for the first time since 2023, the last year he won the Australian Open. He went into the 2026 Open without a warm-up event and lost the final to Alcaraz.", source: "https://www.thestar.com.my/sport/tennis/2026/12/15/tennis-djokovic-to-kick-off-2027-season-in-adelaide" },
     { date: "2026-12-11", ao: true, title: "Barty to headline the Opening Ceremony", text: "Ash Barty returns to Rod Laver Arena on 16 January for a tribute to Australian tennis, joined by Pat Rafter, Lleyton Hewitt and Sam Stosur. Delta Goodrem will perform. Tickets start at $79.", source: AO_NEWS + "ash-barty-lead-celebration-aussie-tennis-ao-2027-opening-ceremony" },
-    { date: "2026-12-09", ao: true, title: "Entry lists show 99 of the top 100 men and 97 of the top 100 women", text: "Zverev and Alcaraz are expected to be the top two men's seeds. Defending champion Rybakina leads the women, ahead of Andreeva and Sabalenka. De Minaur is the highest-ranked Australian at No. 11.", source: AO_NEWS + "australian-open-2027-entry-lists-revealed" },
-    { date: "2026-12-24", ao: false, title: "Sabalenka, Rybakina and Świątek play over Christmas in Korea", text: "The Six is a three-day exhibition near Seoul from 25 to 27 December. Sabalenka opens against Naomi Osaka, and Świątek against Jasmine Paolini. Rybakina and Andreeva go straight to the semifinals. No ranking points are on offer.", source: UP_TO_DATE + "wta/how-to-watch-the-six-as-sabalenka-swiatek-and-rybakina-join-christmas-tennis-showdown" },
     { date: "2026-12-24", ao: false, title: "Świątek's coach on rebuilding her serve", text: "Francisco Roig says Świątek told him early in their partnership that she no longer knew how to serve. She won about 74% of her service games in 2026, down from 83% in 2024. They have been changing her motion and ball toss, starting with the second serve.", source: UP_TO_DATE + "wta/i-dont-know-how-to-serve-anymore-iga-swiateks-coach-reveals-the-extent-of-her-struggles" },
-    { date: "2026-12-23", ao: false, title: "Roddick: Jódar won't surprise anyone next year", text: "Rafael Jódar began 2026 ranked No. 168 and ended it at No. 10. Andy Roddick expects opponents to be ready for him now, and says a better-placed first serve and a quicker second serve are the next steps.", source: UP_TO_DATE + "atp/hes-not-going-to-sneak-up-on-anyone-next-year-andy-roddick-issues-stark-warning-to-rafael-jodar" },
-    { date: "2026-12-23", ao: false, title: "Sabalenka wants line judges back", text: "The world No. 3 says electronic calls are accurate but take some of the drama and emotion out of matches, along with people's jobs. Live electronic line calling is now standard on both tours.", source: UP_TO_DATE + "wta/more-accuracy-less-drama-aryna-sabalenka-questions-what-tennis-is-losing-to-technology" },
-    { date: "2026-12-23", ao: false, title: "Pegula on why the women's tour has no Alcaraz or Sinner", text: "Jessica Pegula says those two are simply better at everything than the rest of the men's field, while no one in the women's game is beating everybody. She starts her season in Brisbane.", source: UP_TO_DATE + "wta/theyre-just-a-lot-better-at-everything-jessica-pegula-explains-why-the-wta-tour-has-no-alcaraz-or-sinner-equivalent" },
   ],
 
   categories: [
@@ -75,6 +106,7 @@ const DATA = {
       style: "Huge first serve and one of the best two-handed backhands in the game.",
       ao: { result: "Runner-up", years: "2025" }, source: WIKI + "Alexander_Zverev",
       news: [
+        { date: "25 December 2026", text: "Opens against Casper Ruud at the Six Kings Slam exhibition in Riyadh on 27 December.", source: SIX_KINGS },
         { date: "December 2026", text: "Heads the Brisbane International field as his Australian Open warm-up, after ruling out the United Cup.", source: BRISBANE_FIELD },
         { date: "26 November 2026", text: "Reached 70 tour-level wins for the season, finishing 70–19 as year-end No. 1 for the first time.", source: "https://atptour.com/en/news/zverev-70-wins-record-2026" },
       ],
@@ -131,6 +163,7 @@ const DATA = {
       style: "Quick, combative baseliner who likes to dictate with his forehand.",
       ao: { result: "Third round", years: "2024" }, source: WIKI + "Flavio_Cobolli",
       news: [
+        { date: "26 December 2026", text: "Reported to be adding Marco Gulisano, formerly with Matteo Berrettini, to his coaching team after losing his last seven matches of the season.", source: COBOLLI_COACH },
         { date: "12 November 2026", text: "Named to lead Italy at the United Cup in January, after a season that took him to the French Open final.", source: "https://www.crushrushnews.com/2026/11/12/2027-united-cup-entry-list/" },
       ],
     },
@@ -168,6 +201,7 @@ const DATA = {
       style: "Dominant serve and heavy, flat groundstrokes, delivered with famous calm.",
       ao: { result: "Champion", years: "2026" }, source: WIKI + "Elena_Rybakina",
       news: [
+        { date: "25 December 2026", text: "Traded friendly jibes with Sabalenka in Korea over how long she can hold on to No. 1.", source: NO_1_RACE },
         { date: "14 December 2026", text: "Voted WTA Player of the Year for the first time, after winning the Australian Open and US Open.", source: WTA_AWARDS },
       ],
     },
@@ -177,6 +211,7 @@ const DATA = {
       style: "Smart counterpuncher with great court sense, variety and touch.",
       ao: { result: "Fourth round", years: "2024, 2025, 2026" }, source: WIKI + "Mirra_Andreeva",
       news: [
+        { date: "26 December 2026", text: "Won 15 sets 6–0 in 2026, ending Świątek's four-year run as the tour leader.", source: BAGELS },
         { date: "December 2026", text: "Will defend her Adelaide title the week before the Australian Open. She starts 2027 only 293 points behind Rybakina.", source: "https://www.tennis365.com/tennis-features/wta-adelaide-2027-entry-list-mirra-andreeva-headlines-10-top-20-players" },
       ],
     },
@@ -186,6 +221,7 @@ const DATA = {
       style: "The biggest hitter on tour, attacking from the first ball.",
       ao: { result: "Champion", years: "2023, 2024" }, source: WIKI + "Aryna_Sabalenka",
       news: [
+        { date: "25 December 2026", text: "Beat Naomi Osaka 6–3, 6–1 at The Six exhibition in Korea to set up a semifinal with Rybakina.", source: THE_SIX_RESULTS },
         { date: "9 December 2026", text: "Opens her season in Brisbane, chasing a third straight title there.", source: SABALENKA_BRISBANE },
       ],
     },
@@ -241,6 +277,7 @@ const DATA = {
       style: "Heavy topspin and superb movement, at her most dangerous on clay.",
       ao: { result: "Semifinal", years: "2022, 2025" }, source: WIKI + "Iga_%C5%9Awi%C4%85tek",
       news: [
+        { date: "25 December 2026", text: "Says she learned a lot from 2026, her first year without a major title since 2021, and will start 2027 more mature.", source: SWIATEK_SEASON },
         { date: "December 2026", text: "In a Brisbane field with seven of the top 10 women. Poland plays the United Cup without her.", source: "https://tennisuptodate.com/wta/no-gentle-start-to-2027-sabalenka-swiatek-and-rybakina-headline-formidable-brisbane-field-with-seven-top-10-players" },
       ],
     },
@@ -284,6 +321,8 @@ const DATA = {
     { id: "n-siniakova", category: "news", level: 3, text: "Who broke Martina Navratilova's record by finishing as year-end doubles No. 1 for a sixth time?", answer: "Kateřina Siniaková", wrong: ["Taylor Townsend", "Gabriela Dabrowski", "Sara Errani"], why: "She won eight doubles titles in 2026. Navratilova finished on top five times.", source: WTA_YEAR_END },
     { id: "n-eala", category: "news", level: 2, text: "Who became the first Filipina to reach the WTA top 20 in 2026?", answer: "Alexandra Eala", wrong: ["Janice Tjen", "Mananchaya Sawangkaew", "Leylah Fernandez"], why: "Eala broke into the top 20 on 3 August.", source: WTA_YEAR_END },
     { id: "n-fils-jodar", category: "news", level: 3, players: ["fils", "jodar"], text: "What was the head-to-head between Arthur Fils and Rafael Jódar in 2026?", answer: "2–2", wrong: ["4–0 to Fils", "3–1 to Jódar", "3–1 to Fils"], why: "Fils won in Barcelona and at the ATP Finals. Jódar won in Washington and Montreal.", source: FILS_JODAR },
+    { id: "n-draper", category: "news", level: 2, text: "Which former world No. 4 pulled out of 2027 Australian Open qualifying on Christmas Eve?", answer: "Jack Draper", wrong: ["Cameron Norrie", "Hubert Hurkacz", "Sebastian Korda"], why: "He hadn't played since August and chose to start his season in Europe instead.", source: DRAPER },
+    { id: "n-bagels", category: "news", level: 3, players: ["andreeva", "swiatek"], text: "Who won the most 6–0 sets on the women's tour in 2026?", answer: "Mirra Andreeva", wrong: ["Iga Świątek", "Aryna Sabalenka", "Elena Rybakina"], why: "She won 15. Świątek had led the tour in each of the four years before.", source: BAGELS },
 
     // AO history and records
     { id: "h-first-year", category: "history", level: 2, text: "In what year was the tournament that became the Australian Open first held?", answer: "1905", wrong: ["1877", "1924", "1969"], why: "It began as the Australasian Championships, played on grass at a Melbourne cricket ground.", source: AO },

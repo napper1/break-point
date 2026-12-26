@@ -285,7 +285,7 @@ const PROFILES = {
       "Was born in Moscow and plays for Kazakhstan.",
     ],
     schedule: [
-      { from: "2026-12-26", to: "2026-12-27", event: "The Six, Korea", detail: "Exhibition. Starts in the semifinals.", source: PROFILE_SOURCES.THE_SIX },
+      { from: "2026-12-26", to: "2026-12-27", event: "The Six, Korea", detail: "Exhibition. Plays Aryna Sabalenka in the semifinals.", source: PROFILE_SOURCES.THE_SIX },
       { from: "2027-01-03", to: "2027-01-10", event: "Brisbane International", detail: "Tournament. Draw to come.", source: PROFILE_SOURCES.BRISBANE },
       { from: "2027-01-13", to: "2027-01-13", event: "Charity match, Melbourne Park", detail: "Plays Alexandra Eala.", source: PROFILE_SOURCES.OPENING_WEEK },
     ],
@@ -306,7 +306,7 @@ const PROFILES = {
       "Followed her older sister, Erika, into tennis.",
     ],
     schedule: [
-      { from: "2026-12-26", to: "2026-12-27", event: "The Six, Korea", detail: "Exhibition. Starts in the semifinals.", source: PROFILE_SOURCES.THE_SIX },
+      { from: "2026-12-26", to: "2026-12-27", event: "The Six, Korea", detail: "Exhibition. Plays Iga Świątek in the semifinals.", source: PROFILE_SOURCES.THE_SIX },
       { from: "2027-01-03", to: "2027-01-10", event: "Brisbane International", detail: "Tournament. Draw to come.", source: PROFILE_SOURCES.BRISBANE },
       { from: "2027-01-11", to: "2027-01-16", event: "Adelaide International", detail: "Tournament. She is the defending champion.", source: PROFILE_SOURCES.ADELAIDE },
     ],
@@ -333,7 +333,7 @@ const PROFILES = {
       "Her father, Sergey, was an ice hockey player.",
     ],
     schedule: [
-      { from: "2026-12-25", to: "2026-12-27", event: "The Six, Korea", detail: "Exhibition. Opens against Naomi Osaka.", source: PROFILE_SOURCES.THE_SIX },
+      { from: "2026-12-25", to: "2026-12-27", event: "The Six, Korea", detail: "Exhibition. Plays Elena Rybakina in the semifinals.", source: PROFILE_SOURCES.THE_SIX },
       { from: "2027-01-03", to: "2027-01-10", event: "Brisbane International", detail: "Tournament. She has won the last two.", source: PROFILE_SOURCES.BRISBANE },
     ],
   },
@@ -494,7 +494,7 @@ const PROFILES = {
       "Relaxes on tour with books and LEGO.",
     ],
     schedule: [
-      { from: "2026-12-25", to: "2026-12-27", event: "The Six, Korea", detail: "Exhibition. Opens against Jasmine Paolini.", source: PROFILE_SOURCES.THE_SIX },
+      { from: "2026-12-25", to: "2026-12-27", event: "The Six, Korea", detail: "Exhibition. Plays Mirra Andreeva in the semifinals.", source: PROFILE_SOURCES.THE_SIX },
       { from: "2027-01-03", to: "2027-01-10", event: "Brisbane International", detail: "Tournament. Draw to come.", source: PROFILE_SOURCES.BRISBANE },
     ],
   },
