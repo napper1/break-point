@@ -40,6 +40,7 @@ const UPDATES = [
       "The Six Kings Slam starts in Riyadh on 27 December, with Alcaraz, Zverev, Medvedev and Djokovic.",
       "Cobolli is reported to be adding a coach.",
       "Andreeva won the most 6–0 sets on the women's tour in 2026.",
+      "New Finals tab, with every Australian Open final since 2017.",
       "Two new quiz questions.",
       "On phones, the menu is now at the bottom of the screen.",
       "Rankings: no change in either top 10.",

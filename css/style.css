@@ -166,6 +166,27 @@ legend { padding: 0; margin-bottom: 0.5rem; font-weight: 700; }
 .player h3 { font-size: 1.0625rem; }
 .player .secondary { justify-self: start; padding: 0.4rem 0.9rem; }
 
+/* Finals */
+.finals { display: grid; gap: 1.5rem; }
+.years { display: grid; grid-template-columns: repeat(auto-fit, minmax(3.5rem, 1fr)); gap: 0.4rem; }
+.year { min-height: 2.75rem; padding: 0; background: var(--surround-light); border: 2px solid transparent; border-radius: 4px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.year:hover { border-color: var(--ink); }
+.year[aria-pressed="true"] { background: var(--ink); color: white; }
+.finals-list { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2rem 1.5rem; }
+.final { grid-column: span 2; }
+.final:nth-child(-n + 2) { grid-column: span 3; }
+.final h2 { margin-bottom: 0.5rem; font-size: 1.5rem; }
+.final table { width: 100%; border-collapse: collapse; background: var(--court); color: white; font-variant-numeric: tabular-nums; }
+.final tbody th { padding: 0.75rem 0.5rem 0.75rem 1rem; text-align: left; font-weight: 400; line-height: 1.3; }
+.final td { position: relative; width: 2.25rem; padding: 0; text-align: center; font-size: 1.25rem; }
+.final tbody tr + tr { border-top: 2px solid var(--line); }
+.final-name { display: block; }
+.final-outcome { font-size: 0.875rem; }
+.final-winner { background: var(--ink); }
+.final-winner .final-name, .set-won { font-weight: 700; }
+.final-winner .final-outcome { color: var(--ball); font-weight: 600; }
+.final sup { position: absolute; margin-left: 0.1rem; font-size: 0.75rem; line-height: 1; }
+
 /* Saved questions */
 .saved { display: grid; justify-items: start; gap: 1rem; max-width: 48rem; }
 .saved ol { width: 100%; list-style: none; }
@@ -210,6 +231,7 @@ legend { padding: 0; margin-bottom: 0.5rem; font-weight: 700; }
   .profile-main, .profile-side { display: contents; }
   .schedule { order: -1; }
   .player { grid-template-columns: 1fr 1fr; }
+  .final, .final:nth-child(-n + 2) { grid-column: span 3; }
   .player-id { grid-column: 1 / -1; }
 }
 
@@ -230,6 +252,9 @@ legend { padding: 0; margin-bottom: 0.5rem; font-weight: 700; }
   .key-dates, .news-stories { grid-column: 1; grid-row: auto; }
   .key-dates { position: static; }
   .setup { grid-row: auto; }
+  .years { grid-template-columns: repeat(5, 1fr); }
+  .finals-list { grid-template-columns: minmax(0, 1fr); }
+  .final, .final:nth-child(-n + 2) { grid-column: auto; }
   .profile-top { gap: 1rem; }
   .slams th { font-size: 0.8125rem; }
   .slams td { padding-inline: 0; font-size: 0.9375rem; }

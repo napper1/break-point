@@ -9,6 +9,8 @@ const Questions = require("../js/questions.js");
 const Review = require("../js/review.js");
 const Saved = require("../js/saved.js");
 const Profile = require("../js/profile.js");
+const FINALS = require("../data/finals.js");
+const Finals = require("../js/finals.js");
 
 const DAY = 24 * 60 * 60 * 1000;
 const play = (format, winners) => [...winners].reduce((match, winner) => Scoring.awardPoint(match, Number(winner)), Scoring.newMatch(format));
@@ -104,6 +106,42 @@ test("profiles work out age, points to defend and upcoming events", () => {
   assert.equal(Profile.pointsToDefend("WTA", profile, 2026), 780);
   assert.equal(Profile.pointsToDefend("ATP", profile, 2025), 0);
   assert.deepEqual(Profile.upcoming(profile, "2027-01-05"), [{ to: "2027-01-10" }]);
+});
+
+test("scores are split into sets, tiebreaks and match tiebreaks", () => {
+  assert.deepEqual(Finals.parseScore("6-7(16-18) 6-3 [10-8]"), [
+    { games: [6, 7], tiebreak: 16, isMatchTiebreak: false },
+    { games: [6, 3], tiebreak: null, isMatchTiebreak: false },
+    { games: [10, 8], tiebreak: null, isMatchTiebreak: true },
+  ]);
+});
+
+test("every year has five complete finals, newest first", () => {
+  const latestYear = Number(DATA.tournamentStart.slice(0, 4)) - 1;
+  assert.deepEqual(FINALS.map(({ year }) => year), FINALS.map((_, index) => latestYear - index));
+  FINALS.forEach(({ year, finals, source }) => {
+    assert.equal(new URL(source).protocol, "https:");
+    assert.deepEqual(finals.map(({ event }) => event), ["Men's singles", "Women's singles", "Men's doubles", "Women's doubles", "Mixed doubles"]);
+    finals.forEach(({ event, winners, runnersUp, score }) => {
+      const label = `${year} ${event}`;
+      const teamSize = event.endsWith("singles") ? 1 : 2;
+      assert.deepEqual([winners.length, runnersUp.length], [teamSize, teamSize], label);
+      assert.match(score, /^(\d-\d(\(\d+-\d+\))? ?)+(\[\d+-\d+\])?$/, label);
+      const setsWon = Finals.parseScore(score).filter(({ games: [won, lost] }) => won > lost).length;
+      assert.equal(setsWon, event === "Men's singles" ? 3 : 2, label);
+    });
+  });
+});
+
+test("singles finals agree with the player profiles", () => {
+  DATA.players.forEach(({ id, name }) => {
+    FINALS.forEach(({ year, finals }) => {
+      const singles = finals.slice(0, 2);
+      const expected = singles.some(({ winners }) => winners.includes(name)) ? "W" : singles.some(({ runnersUp }) => runnersUp.includes(name)) ? "F" : null;
+      const [result] = (PROFILES[id].slams[year] ?? "-").split(" ");
+      assert.equal(["W", "F"].includes(result) ? result : null, expected, `${name} ${year}`);
+    });
+  });
 });
 
 test("every news story and key date is complete", () => {
