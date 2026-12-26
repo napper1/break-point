@@ -15,6 +15,7 @@ const state = {
   view: "play",
   tour: "ATP",
   profileId: null,
+  finalsYear: FINALS[0].year,
   category: "all",
   format: "game",
   progress: JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}"),
@@ -77,6 +78,7 @@ function render() {
   });
   if (state.view === "news") return main.replaceChildren(newsView());
   if (state.view === "saved") return main.replaceChildren(savedView());
+  if (state.view === "finals") return main.replaceChildren(finalsView());
   if (state.view === "players") return main.replaceChildren(state.profileId ? profileView() : playersView());
   if (!state.session) return main.replaceChildren(startView());
   main.replaceChildren(isPlaying() ? matchView() : resultView());
@@ -413,6 +415,52 @@ function playersView() {
         el("p", {}, `Rankings from ${DATA.rankingsDate}. `, sourceLink(DATA.rankingsSource))),
       el("div", { className: "tours", role: "group", ariaLabel: "Tour" }, tourButton("ATP", "Men (ATP)"), tourButton("WTA", "Women (WTA)"))),
     el("ol", {}, ...DATA.players.filter(({ tour }) => tour === state.tour).map(playerRow)));
+}
+
+// Finals
+
+function finalRow(names, side, sets) {
+  const isWinner = side === 0;
+  return el("tr", { className: isWinner ? "final-winner" : "" },
+    el("th", { scope: "row" },
+      ...names.map((name) => el("span", { className: "final-name" }, name)),
+      el("span", { className: "final-outcome" }, isWinner ? "Won" : names.length > 1 ? "Runners-up" : "Runner-up")),
+    ...sets.map(({ games, tiebreak }) => {
+      const wonSet = games[side] > games[1 - side];
+      return el("td", { className: wonSet ? "set-won" : "" }, String(games[side]),
+        tiebreak !== null && !wonSet ? el("sup", {}, el("span", { className: "visually-hidden" }, " tiebreak "), String(tiebreak)) : null);
+    }));
+}
+
+function finalCard({ event, winners, runnersUp, score }) {
+  const sets = Finals.parseScore(score);
+  return el("section", { className: "final" },
+    el("h2", {}, event),
+    el("table", {},
+      el("caption", { className: "visually-hidden" }, `${event} final`),
+      el("thead", { className: "visually-hidden" }, el("tr", {},
+        el("th", { scope: "col" }, "Player"),
+        ...sets.map(({ isMatchTiebreak }, index) => el("th", { scope: "col" }, isMatchTiebreak ? "Match tiebreak" : `Set ${index + 1}`)))),
+      el("tbody", {}, finalRow(winners, 0, sets), finalRow(runnersUp, 1, sets))));
+}
+
+function finalsView() {
+  const heading = el("h1", { ariaLive: "polite" });
+  const results = el("div", { className: "finals-list" });
+  const source = el("p", { className: "news-meta" });
+  const yearButtons = FINALS.map(({ year }) => button(String(year), "year", () => showYear(year)));
+  const showYear = (year) => {
+    const tournament = FINALS.find((entry) => entry.year === year);
+    state.finalsYear = year;
+    heading.textContent = `Australian Open ${year} finals`;
+    results.replaceChildren(...tournament.finals.map(finalCard));
+    source.replaceChildren("Small numbers are the points the set's loser won in a tiebreak. Mixed doubles plays a first-to-10 tiebreak instead of a third set. ", sourceLink(tournament.source));
+    yearButtons.forEach((node) => node.setAttribute("aria-pressed", node.textContent === String(year)));
+  };
+  showYear(state.finalsYear);
+  return el("div", { className: "finals" }, heading,
+    el("div", { className: "years", role: "group", ariaLabel: "Year" }, ...yearButtons),
+    results, source);
 }
 
 // Saved questions

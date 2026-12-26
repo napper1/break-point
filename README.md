@@ -25,6 +25,8 @@ Most content is in `data/data.js`:
 
 Player profiles are in `data/profiles.js`: Grand Slam results, 2026 titles, facts and each player's `schedule` before the Australian Open. Past events are hidden automatically.
 
+Australian Open finals are in `data/finals.js`. Add each new year at the top.
+
 Then run the tests, which also check the data (Node 18 or later):
 
 ```bash
