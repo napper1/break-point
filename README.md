@@ -27,6 +27,8 @@ Player profiles are in `data/profiles.js`: Grand Slam results, 2026 titles, fact
 
 Australian Open finals are in `data/finals.js`. Add each new year at the top.
 
+The Scores tab is filled from `data/matches.js`, with one entry per day. [DAILY_UPDATE.md](DAILY_UPDATE.md) has the steps for refreshing the app each day of the tournament.
+
 Then run the tests, which also check the data (Node 18 or later):
 
 ```bash

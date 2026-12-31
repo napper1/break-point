@@ -11,6 +11,8 @@ const Saved = require("../js/saved.js");
 const Profile = require("../js/profile.js");
 const FINALS = require("../data/finals.js");
 const Finals = require("../js/finals.js");
+const MATCH_DAYS = require("../data/matches.js");
+const Matches = require("../js/matches.js");
 
 const DAY = 24 * 60 * 60 * 1000;
 const play = (format, winners) => [...winners].reduce((match, winner) => Scoring.awardPoint(match, Number(winner)), Scoring.newMatch(format));
@@ -117,7 +119,9 @@ test("scores are split into sets, tiebreaks and match tiebreaks", () => {
 });
 
 test("every year has five complete finals, newest first", () => {
-  const latestYear = Number(DATA.tournamentStart.slice(0, 4)) - 1;
+  const tournamentYear = Number(DATA.tournamentStart.slice(0, 4));
+  const latestYear = FINALS[0].year;
+  assert.ok([tournamentYear - 1, tournamentYear].includes(latestYear));
   assert.deepEqual(FINALS.map(({ year }) => year), FINALS.map((_, index) => latestYear - index));
   FINALS.forEach(({ year, finals, source }) => {
     assert.equal(new URL(source).protocol, "https:");
@@ -142,6 +146,44 @@ test("singles finals agree with the player profiles", () => {
       assert.equal(["W", "F"].includes(result) ? result : null, expected, `${name} ${year}`);
     });
   });
+});
+
+test("every match day is complete and in date order", () => {
+  const dates = MATCH_DAYS.map(({ date }) => date);
+  assert.deepEqual(dates, [...new Set(dates)].sort());
+  MATCH_DAYS.forEach(({ date, title, source, matches }) => {
+    assert.match(date, /^\d{4}-\d{2}-\d{2}$/);
+    assert.ok(title && matches.length, date);
+    assert.equal(new URL(source).protocol, "https:", date);
+    matches.forEach(({ event, sides, score, ending, time }) => {
+      const label = `${date} ${sides.flat().join(" v ")}`;
+      const teamSize = event.includes("doubles") ? 2 : 1;
+      assert.deepEqual(sides.map((names) => names.length), [teamSize, teamSize], label);
+      assert.equal(new Set(sides.flat()).size, teamSize * 2, label);
+      assert.ok([undefined, "Retired", "Walkover"].includes(ending), label);
+      if (time) assert.match(time, /^(Not before )?\d{1,2}:\d{2} [ap]m$/, label);
+      if (ending === "Walkover") assert.equal(score, undefined, label);
+      if (score) assert.match(score, /^\d+-\d+(\(\d+-\d+\))?( \d+-\d+(\(\d+-\d+\))?)*( \[\d+-\d+\])?$/, label);
+      if (!score || ending || !/^(Men's|Women's|Mixed) /.test(event)) return;
+      const sets = Finals.parseScore(score).map(({ games: [won, lost] }) => won > lost);
+      const setsToWin = event === "Men's singles" && date >= DATA.tournamentStart ? 3 : 2;
+      assert.equal(sets.filter(Boolean).length, setsToWin, `${label} should be written from the winner's side`);
+      assert.ok(sets.at(-1) && sets.length < setsToWin * 2, label);
+    });
+  });
+});
+
+test("the scores open on today, the next day of play or the last one", () => {
+  const days = [{ date: "2027-01-17" }, { date: "2027-01-19" }];
+  assert.equal(Matches.currentDay(days, "2027-01-01").date, "2027-01-17");
+  assert.equal(Matches.currentDay(days, "2027-01-18").date, "2027-01-19");
+  assert.equal(Matches.currentDay(days, "2027-02-01").date, "2027-01-19");
+});
+
+test("a player's matches are found on either side of the net", () => {
+  const days = [{ date: "2027-01-17", matches: [{ sides: [["A"], ["B"]] }, { sides: [["C", "D"], ["E", "A"]] }] }];
+  assert.equal(Matches.forPlayer(days, "A").length, 2);
+  assert.deepEqual(Matches.forPlayer(days, "B").map(({ date }) => date), ["2027-01-17"]);
 });
 
 test("every news story and key date is complete", () => {
