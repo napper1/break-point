@@ -179,6 +179,7 @@ legend { padding: 0; margin-bottom: 0.5rem; font-weight: 700; }
 .final table { width: 100%; border-collapse: collapse; background: var(--court); color: white; font-variant-numeric: tabular-nums; }
 .final tbody th { padding: 0.75rem 0.5rem 0.75rem 1rem; text-align: left; font-weight: 400; line-height: 1.3; }
 .final td { position: relative; width: 2.25rem; padding: 0; text-align: center; font-size: 1.25rem; }
+.final td:last-child { width: 2.75rem; padding-right: 0.5rem; }
 .final tbody tr + tr { border-top: 2px solid var(--line); }
 .final-name { display: block; }
 .final-outcome { font-size: 0.875rem; }
@@ -186,6 +187,14 @@ legend { padding: 0; margin-bottom: 0.5rem; font-weight: 700; }
 .final-winner .final-name, .set-won { font-weight: 700; }
 .final-winner .final-outcome { color: var(--ball); font-weight: 600; }
 .final sup { position: absolute; margin-left: 0.1rem; font-size: 0.75rem; line-height: 1; }
+
+/* Scores */
+.scores, .match-day { display: grid; gap: 1.5rem; }
+.scores .years { grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr)); }
+.match-day h2 { margin-bottom: 0.35rem; font-size: 1.75rem; }
+.match-day h3 { margin-bottom: 0.5rem; font-size: 1.1875rem; }
+.match-day .schedule li { grid-template-columns: 11rem 1fr; }
+.match-day .final:nth-child(n) { grid-column: span 3; }
 
 /* Saved questions */
 .saved { display: grid; justify-items: start; gap: 1rem; max-width: 48rem; }
@@ -229,7 +238,7 @@ legend { padding: 0; margin-bottom: 0.5rem; font-weight: 700; }
 @media (max-width: 56rem) {
   .profile-body { grid-template-columns: 1fr; }
   .profile-main, .profile-side { display: contents; }
-  .schedule { order: -1; }
+  .profile .schedule { order: -1; }
   .player { grid-template-columns: 1fr 1fr; }
   .final, .final:nth-child(-n + 2) { grid-column: span 3; }
   .player-id { grid-column: 1 / -1; }
@@ -241,7 +250,9 @@ legend { padding: 0; margin-bottom: 0.5rem; font-weight: 700; }
   body { padding-bottom: var(--menu-space); }
   .site-header { padding-bottom: 0; }
   .site-header nav { position: fixed; inset: auto 0 0; z-index: 1; display: flex; height: var(--menu-space); padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); background: var(--line); border-top: 2px solid var(--court); }
-  .nav-link { flex: 1; margin-left: 0; padding: 0; border-bottom: 0; border-top: 4px solid transparent; }
+  .match-day .schedule li { grid-template-columns: 1fr; gap: 0; }
+  .match-day .final:nth-child(n) { grid-column: auto; }
+  .nav-link { flex: 1; margin-left: 0; padding: 0; font-size: 0.9375rem; border-bottom: 0; border-top: 4px solid transparent; }
   .nav-link:focus-visible { outline-offset: -5px; }
   .nav-link[aria-current] { color: var(--court); }
   /* Keeps stray taps from leaving a match. */

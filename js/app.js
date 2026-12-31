@@ -8,6 +8,7 @@ const RECENT_YEARS = 6;
 const DEFENDING_YEAR = Number(DATA.tournamentStart.slice(0, 4)) - 1;
 
 const loadedAt = Date.now();
+const melbourneToday = () => new Date().toLocaleDateString("en-CA", { timeZone: "Australia/Melbourne" });
 const main = document.getElementById("main");
 const allQuestions = Questions.all(DATA);
 
@@ -16,6 +17,7 @@ const state = {
   tour: "ATP",
   profileId: null,
   finalsYear: FINALS[0].year,
+  matchDate: null,
   category: "all",
   format: "game",
   progress: JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}"),
@@ -77,6 +79,7 @@ function render() {
     else link.removeAttribute("aria-current");
   });
   if (state.view === "news") return main.replaceChildren(newsView());
+  if (state.view === "scores") return main.replaceChildren(scoresView());
   if (state.view === "saved") return main.replaceChildren(savedView());
   if (state.view === "finals") return main.replaceChildren(finalsView());
   if (state.view === "players") return main.replaceChildren(state.profileId ? profileView() : playersView());
@@ -419,12 +422,12 @@ function playersView() {
 
 // Finals
 
-function finalRow(names, side, sets) {
+function finalRow(names, side, sets, loserLabel = names.length > 1 ? "Runners-up" : "Runner-up") {
   const isWinner = side === 0;
   return el("tr", { className: isWinner ? "final-winner" : "" },
     el("th", { scope: "row" },
       ...names.map((name) => el("span", { className: "final-name" }, name)),
-      el("span", { className: "final-outcome" }, isWinner ? "Won" : names.length > 1 ? "Runners-up" : "Runner-up")),
+      el("span", { className: "final-outcome" }, isWinner ? "Won" : loserLabel)),
     ...sets.map(({ games, tiebreak }) => {
       const wonSet = games[side] > games[1 - side];
       return el("td", { className: wonSet ? "set-won" : "" }, String(games[side]),
@@ -432,17 +435,18 @@ function finalRow(names, side, sets) {
     }));
 }
 
-function finalCard({ event, winners, runnersUp, score }) {
-  const sets = Finals.parseScore(score);
-  return el("section", { className: "final" },
-    el("h2", {}, event),
-    el("table", {},
-      el("caption", { className: "visually-hidden" }, `${event} final`),
-      el("thead", { className: "visually-hidden" }, el("tr", {},
-        el("th", { scope: "col" }, "Player"),
-        ...sets.map(({ isMatchTiebreak }, index) => el("th", { scope: "col" }, isMatchTiebreak ? "Match tiebreak" : `Set ${index + 1}`)))),
-      el("tbody", {}, finalRow(winners, 0, sets), finalRow(runnersUp, 1, sets))));
+function scoreTable(caption, winners, losers, score, loserLabel) {
+  const sets = score ? Finals.parseScore(score) : [];
+  return el("table", {},
+    el("caption", { className: "visually-hidden" }, caption),
+    el("thead", { className: "visually-hidden" }, el("tr", {},
+      el("th", { scope: "col" }, "Player"),
+      ...sets.map(({ isMatchTiebreak }, index) => el("th", { scope: "col" }, isMatchTiebreak ? "Match tiebreak" : `Set ${index + 1}`)))),
+    el("tbody", {}, finalRow(winners, 0, sets), finalRow(losers, 1, sets, loserLabel)));
 }
+
+const finalCard = ({ event, winners, runnersUp, score }) =>
+  el("section", { className: "final" }, el("h2", {}, event), scoreTable(`${event} final`, winners, runnersUp, score));
 
 function finalsView() {
   const heading = el("h1", { ariaLive: "polite" });
@@ -461,6 +465,60 @@ function finalsView() {
   return el("div", { className: "finals" }, heading,
     el("div", { className: "years", role: "group", ariaLabel: "Year" }, ...yearButtons),
     results, source);
+}
+
+// Scores
+
+const matchLabel = ({ event, round }) => [event, round].filter(Boolean).join(", ");
+const sideNames = (names) => names.join(" and ");
+
+function resultCard(match) {
+  const [winners, losers] = match.sides;
+  return el("section", { className: "final" },
+    el("h3", {}, matchLabel(match)),
+    scoreTable(`${sideNames(winners)} beat ${sideNames(losers)}`, winners, losers, match.score, match.ending ?? "Lost"));
+}
+
+function scheduledMatch(match) {
+  const { sides: [first, second], time, court } = match;
+  return el("li", {},
+    el("span", { className: "event-date" }, time ?? "Time to come"),
+    el("div", {},
+      el("strong", {}, `${sideNames(first)} v ${sideNames(second)}`),
+      el("p", {}, [matchLabel(match), court].filter(Boolean).join(". "))));
+}
+
+function matchDay({ date, title, summary, source, matches }) {
+  const finished = matches.filter(Matches.isFinished);
+  const toPlay = matches.filter((match) => !Matches.isFinished(match));
+  const isPast = date < melbourneToday();
+  return [
+    el("div", {}, el("h2", {}, `${formatDate(date, { weekday: "long", day: "numeric", month: "long" })}: ${title}`), summary ? el("p", {}, summary) : null),
+    toPlay.length ? el("section", { className: "schedule" },
+      el("h3", {}, isPast ? "Result to come" : "To play"),
+      el("ol", {}, ...toPlay.map(scheduledMatch))) : null,
+    finished.length ? el("section", {}, el("h3", {}, "Results"), el("div", { className: "finals-list" }, ...finished.map(resultCard))) : null,
+    el("p", { className: "news-meta" }, "A selection of the day's matches, in Melbourne time. ", sourceLink(source, "Full list")),
+  ].filter(Boolean);
+}
+
+function scoresView() {
+  const content = el("div", { className: "match-day", ariaLive: "polite" });
+  const dayButtons = MATCH_DAYS.map((day) => {
+    const node = button(formatDate(day.date, { weekday: "short", day: "numeric" }), "year", () => showDay(day));
+    node.dataset.date = day.date;
+    return node;
+  });
+  const showDay = (day) => {
+    state.matchDate = day.date;
+    content.replaceChildren(...matchDay(day));
+    dayButtons.forEach((node) => node.setAttribute("aria-pressed", node.dataset.date === day.date));
+  };
+  showDay(MATCH_DAYS.find(({ date }) => date === state.matchDate) ?? Matches.currentDay(MATCH_DAYS, melbourneToday()));
+  return el("div", { className: "scores" },
+    el("div", {}, el("h1", {}, "Scores and schedule"), el("p", {}, `Updated once a day. Last updated ${DATA.lastUpdated}.`)),
+    el("div", { className: "years", role: "group", ariaLabel: "Day" }, ...dayButtons),
+    content);
 }
 
 // Saved questions
@@ -514,19 +572,28 @@ function formatRange(from, to) {
 }
 
 function schedulePanel(player, profile) {
-  const today = new Date().toLocaleDateString("en-CA", { timeZone: "Australia/Melbourne" });
+  const today = melbourneToday();
   const events = Profile.upcoming(profile, today).map(({ from, to, event, detail, source }) =>
     el("li", {},
       el("span", { className: "event-date" }, formatRange(from, to)),
       el("div", {}, el("strong", {}, event), el("p", {}, detail), sourceLink(source))));
   const drawDate = DATA.keyDates.find(({ text }) => text.startsWith("Main draw announced")).date;
+  const openMatches = Matches.forPlayer(MATCH_DAYS, player.name).filter(({ date }) => date >= DATA.tournamentStart).map((match) => {
+    const opponents = sideNames(match.sides.find((names) => !names.includes(player.name)));
+    const result = match.sides[0].includes(player.name) ? "Beat" : "Lost to";
+    return el("li", {},
+      el("span", { className: "event-date" }, formatRange(match.date, match.date)),
+      el("div", {},
+        el("strong", {}, Matches.isFinished(match) ? `${result} ${opponents}` : `Plays ${opponents}`),
+        el("p", {}, [matchLabel(match), match.score?.replaceAll("-", "–"), match.ending, match.time].filter(Boolean).join(". "))));
+  });
   const start = el("li", { className: "event-main" },
     el("span", { className: "event-date" }, formatDate(DATA.tournamentStart, { day: "numeric", month: "short" })),
     el("div", {}, el("strong", {}, "Australian Open begins"),
-      el("p", {}, `Match times and opponents aren't known until the draw on ${formatDate(drawDate, { day: "numeric", month: "long" })}.`)));
+      today <= drawDate ? el("p", {}, `Match times and opponents aren't known until the draw on ${formatDate(drawDate, { day: "numeric", month: "long" })}.`) : null));
   return el("section", { className: "schedule" },
     el("h2", {}, "The road to Melbourne"),
-    profile.out ? el("p", {}, profile.out) : el("ol", {}, ...events, start));
+    profile.out ? el("p", {}, profile.out) : el("ol", {}, ...(openMatches.length ? openMatches : [...events, start])));
 }
 
 function slamTable(profile) {
