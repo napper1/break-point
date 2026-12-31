@@ -39,6 +39,7 @@ const UPDATES = [
   {
     date: "2026-12-31",
     changes: [
+      "Maya Joint, Taylah Preston and Emerson Jones have Brisbane International wildcards.",
       "Alcaraz has had treatment on his right knee, but there's no sign he'll miss the Australian Open.",
       "Eva Lys and Kamil Majchrzak are out of the Australian Open.",
       "Sinner may not hit a ball again until late February or March.",
@@ -92,6 +93,7 @@ const DATA = {
 
   // Shown newest first. Set ao to true for Australian Open stories.
   stories: [
+    { date: "2026-12-30", ao: false, title: "Three Australians get Brisbane wildcards", text: "Maya Joint, Taylah Preston and Emerson Jones have singles wildcards for the Brisbane International, which runs from 3 to 10 January. The women's singles draw is due on Friday morning, 1 January.", source: "https://www.wtatennis.com/news/4624459/brisbane-international-2027-preview-everything-you-need-to-know-dates-draws-prize-money" },
     { date: "2026-12-30", ao: true, title: "Lys out of the Australian Open", text: "Germany's Eva Lys says her health isn't ready for competition and will miss the whole Australian swing. She has spondyloarthritis, a rheumatic condition. It ends a run of 18 straight Grand Slams, counting qualifying.", source: LYS },
     { date: "2026-12-30", ao: true, title: "Sinner's comeback could be months away", text: "Jannik Sinner, already out of the Australian Open, is expected to spend about a month in rehab in Doha from early January. Italian reports say he could start hitting again in late February or early March. He had surgery on his right knee on 24 November and has no confirmed return date.", source: SINNER_COMEBACK },
     { date: "2026-12-29", ao: true, title: "Alcaraz has treatment on his knee before his title defence", text: "The champion wore a support strap on his right knee in Riyadh and says he had treatment in the off-season. He didn't blame it for his loss to Musetti, but says he may skip some events in 2027 if he needs rest. There is no sign he will miss Melbourne.", source: ALCARAZ_KNEE },
