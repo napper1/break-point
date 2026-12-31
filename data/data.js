@@ -27,11 +27,27 @@ const THE_SIX_RESULTS = UP_TO_DATE + "wta/the-six-exhibition-results-schedule-fi
 const SIX_KINGS = UP_TO_DATE + "atp/six-kings-slam-2026-results-schedule-field-prize-money-history-and-format";
 const COBOLLI_COACH = UP_TO_DATE + "atp/seven-defeats-in-a-row-flavio-cobolli-turns-to-matteo-berrettinis-former-coach-after-dramatic-slump";
 const BAGELS = UP_TO_DATE + "wta/the-bakery-has-a-new-owner-mirra-andreeva-ends-iga-swiateks-four-year-reign-as-wta-bagel-queen";
-const NO_1_RACE = UP_TO_DATE + "wta/lets-see-how-long-shes-going-to-stay-there-aryna-sabalenka-fires-cheeky-warning-to-elena-rybakina-over-world-no-1-spot";
+const ALCARAZ_KNEE = UP_TO_DATE + "atp/i-wont-hesitate-to-take-a-break-carlos-alcaraz-raises-knee-concerns-ahead-of-australian-open";
+const LYS = UP_TO_DATE + "wta/it-breaks-my-heart-eva-lys-forced-to-miss-australian-open-after-18-consecutive-grand-slams";
+const SINNER_COMEBACK = UP_TO_DATE + "atp/jannik-sinners-comeback-could-still-be-months-away-as-italian-prepares-for-lengthy-stay-in-qatar";
+const THE_SIX_FINAL = "https://www.koreaherald.com/article/10980996";
+const WITHDRAWAL_TRACKER = "https://www.crushrushnews.com/2026/12/20/australian-open-2027-withdrawal-tracker/";
 const SWIATEK_SEASON = UP_TO_DATE + "wta/a-season-to-forget-or-a-blessing-in-disguise-iga-swiatek-explains-why-her-struggles-could-benefit-her";
 
 // Shown under "What's changed" on the News tab, newest first. The top date is the app's "last updated" date.
 const UPDATES = [
+  {
+    date: "2026-12-31",
+    changes: [
+      "Alcaraz has had treatment on his right knee, but there's no sign he'll miss the Australian Open.",
+      "Eva Lys and Kamil Majchrzak are out of the Australian Open.",
+      "Sinner may not hit a ball again until late February or March.",
+      "Musetti beat Djokovic to win the Six Kings Slam in Riyadh.",
+      "Andreeva beat Sabalenka to win The Six in Korea.",
+      "Two new quiz questions.",
+      "Rankings: no change in either top 10.",
+    ],
+  },
   {
     date: "2026-12-26",
     changes: [
@@ -76,11 +92,15 @@ const DATA = {
 
   // Shown newest first. Set ao to true for Australian Open stories.
   stories: [
+    { date: "2026-12-30", ao: true, title: "Lys out of the Australian Open", text: "Germany's Eva Lys says her health isn't ready for competition and will miss the whole Australian swing. She has spondyloarthritis, a rheumatic condition. It ends a run of 18 straight Grand Slams, counting qualifying.", source: LYS },
+    { date: "2026-12-30", ao: true, title: "Sinner's comeback could be months away", text: "Jannik Sinner, already out of the Australian Open, is expected to spend about a month in rehab in Doha from early January. Italian reports say he could start hitting again in late February or early March. He had surgery on his right knee on 24 November and has no confirmed return date.", source: SINNER_COMEBACK },
+    { date: "2026-12-29", ao: true, title: "Alcaraz has treatment on his knee before his title defence", text: "The champion wore a support strap on his right knee in Riyadh and says he had treatment in the off-season. He didn't blame it for his loss to Musetti, but says he may skip some events in 2027 if he needs rest. There is no sign he will miss Melbourne.", source: ALCARAZ_KNEE },
+    { date: "2026-12-29", ao: true, title: "Majchrzak withdraws, and Shevchenko gets his place", text: "Poland's Kamil Majchrzak is still recovering from knee surgery. Aleksandr Shevchenko of Kazakhstan moves into the main draw. American Martin Damm is next in line if another man pulls out.", source: WITHDRAWAL_TRACKER },
+    { date: "2026-12-30", ao: false, title: "Musetti stuns Djokovic to win US$6 million in Riyadh", text: "Lorenzo Musetti won the Six Kings Slam exhibition 6–2, 5–7, 7–6, after coming in as a replacement for Alex de Minaur. He also beat Medvedev and Alcaraz. Alcaraz took third place with a 6–3, 6–1 win over Zverev.", source: SIX_KINGS },
+    { date: "2026-12-27", ao: false, title: "Andreeva beats Sabalenka to win The Six", text: "Mirra Andreeva won the final of the Korean exhibition 6–3, 6–1 and took home US$500,000. She had beaten Świątek 6–4, 6–3 in the semifinals, while Sabalenka came from a set down to beat Rybakina.", source: THE_SIX_FINAL },
     { date: "2026-12-24", ao: true, title: "Draper to miss the Australian Open", text: "Jack Draper will skip Australia and start his season in Europe in January. The former world No. 4 last played in Cincinnati in August and has dropped to No. 159, so he had been entered in qualifying. He says his pre-season is going well and he feels stronger every day.", source: DRAPER },
     { date: "2026-12-26", ao: false, title: "Cobolli reported to be adding a coach after seven straight losses", text: "Italian media say Marco Gulisano, who used to work with Matteo Berrettini, is joining Flavio Cobolli's team. His father, Stefano, is expected to stay on as head coach. Cobolli lost his last seven singles matches of 2026 but still finished at No. 7.", source: COBOLLI_COACH },
     { date: "2026-12-26", ao: false, title: "Andreeva takes over as queen of the 6–0 set", text: "Mirra Andreeva won 15 sets 6–0 in 2026. Iga Świątek, who had led the women's tour in each of the previous four years, won seven. One of Andreeva's came against Sabalenka at the WTA Finals, where she took 11 games in a row from 1–4 down.", source: BAGELS },
-    { date: "2026-12-25", ao: false, title: "Sabalenka and Świątek win on Christmas Day in Korea", text: "Sabalenka beat Naomi Osaka 6–3, 6–1 at The Six, an exhibition in Incheon. Świątek came from behind in the second set to beat Jasmine Paolini 6–4, 7–5. Sabalenka plays Rybakina and Świątek plays Andreeva in the semifinals on 26 December, with the final a day later.", source: THE_SIX_RESULTS },
-    { date: "2026-12-25", ao: false, title: "Alcaraz, Zverev and Djokovic head to Riyadh", text: "The Six Kings Slam exhibition runs from 27 to 30 December. Zverev opens against Casper Ruud, and Medvedev against Lorenzo Musetti. Alcaraz and Djokovic go straight to the semifinals. The winner can earn US$6 million, but no ranking points.", source: SIX_KINGS },
     { date: "2026-12-24", ao: true, title: "Qualifying wildcards settled, with 16 going to Australians", text: "Max Purcell, James McCabe and 18-year-old Tahlia Kokkinis are among the locals who will play for a main draw place. For Purcell it's a first major since the 2024 US Open. Reigning junior champions Ziga Sesko and Ksenia Efremova also get in. Qualifying starts on 11 January.", source: AO_NEWS + "fifteen-aussies-among-ao-2027-qualifying-wildcards" },
     { date: "2026-12-23", ao: true, title: "Fonseca pulls out of Brisbane and is in doubt for Melbourne", text: "João Fonseca has a left knee problem that dates from the start of pre-season. The Brazilian says he is skipping Brisbane to give himself the best chance of playing the Australian Open. He also missed Brisbane last year, and has slipped from a high of No. 24 to No. 46.", source: UP_TO_DATE + "atp/history-repeats-itself-for-joao-fonseca-as-another-injury-setback-casts-doubt-over-australian-open" },
     { date: "2026-12-23", ao: true, title: "Cruz Hewitt gets an Adelaide wildcard before his Melbourne debut", text: "The 18-year-old will warm up for his first Grand Slam main draw at the tournament that made his father's name. Lleyton won Adelaide in 1998 as a wildcard ranked No. 550. Thanasi Kokkinakis, Rinky Hijikata and Storm Hunter have Adelaide wildcards too.", source: UP_TO_DATE + "atp/history-repeating-itself-cruz-hewitt-handed-adelaide-wildcard-29-years-after-fathers-famous-triumph" },
@@ -108,7 +128,7 @@ const DATA = {
       style: "Huge first serve and one of the best two-handed backhands in the game.",
       ao: { result: "Runner-up", years: "2025" }, source: WIKI + "Alexander_Zverev",
       news: [
-        { date: "25 December 2026", text: "Opens against Casper Ruud at the Six Kings Slam exhibition in Riyadh on 27 December.", source: SIX_KINGS },
+        { date: "30 December 2026", text: "Lost to Djokovic in the semifinals of the Six Kings Slam exhibition in Riyadh, then to Alcaraz in the match for third place.", source: SIX_KINGS },
         { date: "December 2026", text: "Heads the Brisbane International field as his Australian Open warm-up, after ruling out the United Cup.", source: BRISBANE_FIELD },
         { date: "26 November 2026", text: "Reached 70 tour-level wins for the season, finishing 70–19 as year-end No. 1 for the first time.", source: "https://atptour.com/en/news/zverev-70-wins-record-2026" },
       ],
@@ -119,6 +139,7 @@ const DATA = {
       style: "Aggressive baseliner who takes time away with flat, precise power off both wings.",
       ao: { result: "Champion", years: "2024, 2025" }, source: WIKI + "Jannik_Sinner",
       news: [
+        { date: "30 December 2026", text: "Expected to spend about a month in rehab in Doha from early January. He could start hitting again in late February or early March.", source: SINNER_COMEBACK },
         { date: "26 November 2026", text: "Out of the 2027 Australian Open after surgery on his right knee. Early estimates put recovery at about three months.", source: "https://www.aljazeera.com/sports/2026/11/26/jannik-sinner-australian-open-2027-knee-injury-surgery-tennis" },
       ],
     },
@@ -128,6 +149,7 @@ const DATA = {
       style: "All-court attacker with explosive movement, a heavy forehand and a disguised drop shot.",
       ao: { result: "Champion", years: "2026" }, source: WIKI + "Carlos_Alcaraz",
       news: [
+        { date: "29 December 2026", text: "Says he had treatment on his right knee in the off-season, and wore a strap on it in Riyadh. There is no sign he will miss the Australian Open.", source: ALCARAZ_KNEE },
         { date: "19 December 2026", text: "Will defend his Australian Open title without a warm-up tournament. He is set for exhibitions against Casper Ruud and Alex de Minaur instead.", source: ALCARAZ_SCHEDULE },
         { date: "November 2026", text: "Won the ATP Finals, beating Zverev 6–2, 7–6 in the final.", source: ATP_2026 },
       ],
@@ -147,6 +169,7 @@ const DATA = {
       style: "Deep-lying counterpuncher with a big serve who wears opponents down, best on hard courts.",
       ao: { result: "Runner-up", years: "2021, 2022, 2024" }, source: WIKI + "Daniil_Medvedev",
       news: [
+        { date: "27 December 2026", text: "Lost 7–5, 6–3 to Lorenzo Musetti in his opening match at the Six Kings Slam exhibition.", source: SIX_KINGS },
         { date: "December 2026", text: "Returns to Brisbane as defending champion. The tournament runs from 3 to 10 January.", source: BRISBANE_FIELD },
       ],
     },
@@ -185,6 +208,7 @@ const DATA = {
       style: "Big server and clean, flat ball-striker who controls play from the baseline.",
       ao: { result: "Quarterfinal", years: "2024" }, source: WIKI + "Taylor_Fritz",
       news: [
+        { date: "21 December 2026", text: "Pulled out of the Six Kings Slam exhibition in Riyadh after an injury in practice. He is still listed for Brisbane.", source: "https://www.tennismajors.com/atp/fritz-pulls-out-of-the-six-kings-slam-with-a-practice-injury-868449.html" },
         { date: "December 2026", text: "One of three top 10 men entered in Brisbane, alongside Zverev and Medvedev.", source: BRISBANE_FIELD },
       ],
     },
@@ -203,7 +227,7 @@ const DATA = {
       style: "Dominant serve and heavy, flat groundstrokes, delivered with famous calm.",
       ao: { result: "Champion", years: "2026" }, source: WIKI + "Elena_Rybakina",
       news: [
-        { date: "25 December 2026", text: "Traded friendly jibes with Sabalenka in Korea over how long she can hold on to No. 1.", source: NO_1_RACE },
+        { date: "26 December 2026", text: "Lost 5–7, 6–3, 6–4 to Sabalenka in the semifinals of The Six exhibition in Korea.", source: THE_SIX_RESULTS },
         { date: "14 December 2026", text: "Voted WTA Player of the Year for the first time, after winning the Australian Open and US Open.", source: WTA_AWARDS },
       ],
     },
@@ -213,6 +237,7 @@ const DATA = {
       style: "Smart counterpuncher with great court sense, variety and touch.",
       ao: { result: "Fourth round", years: "2024, 2025, 2026" }, source: WIKI + "Mirra_Andreeva",
       news: [
+        { date: "27 December 2026", text: "Won The Six exhibition in Korea, beating Świątek and then Sabalenka 6–3, 6–1 in the final.", source: THE_SIX_FINAL },
         { date: "26 December 2026", text: "Won 15 sets 6–0 in 2026, ending Świątek's four-year run as the tour leader.", source: BAGELS },
         { date: "December 2026", text: "Will defend her Adelaide title the week before the Australian Open. She starts 2027 only 293 points behind Rybakina.", source: "https://www.tennis365.com/tennis-features/wta-adelaide-2027-entry-list-mirra-andreeva-headlines-10-top-20-players" },
       ],
@@ -223,7 +248,7 @@ const DATA = {
       style: "The biggest hitter on tour, attacking from the first ball.",
       ao: { result: "Champion", years: "2023, 2024" }, source: WIKI + "Aryna_Sabalenka",
       news: [
-        { date: "25 December 2026", text: "Beat Naomi Osaka 6–3, 6–1 at The Six exhibition in Korea to set up a semifinal with Rybakina.", source: THE_SIX_RESULTS },
+        { date: "27 December 2026", text: "Runner-up at The Six exhibition in Korea. She beat Osaka and Rybakina before losing the final to Andreeva.", source: THE_SIX_FINAL },
         { date: "9 December 2026", text: "Opens her season in Brisbane, chasing a third straight title there.", source: SABALENKA_BRISBANE },
       ],
     },
@@ -279,6 +304,7 @@ const DATA = {
       style: "Heavy topspin and superb movement, at her most dangerous on clay.",
       ao: { result: "Semifinal", years: "2022, 2025" }, source: WIKI + "Iga_%C5%9Awi%C4%85tek",
       news: [
+        { date: "26 December 2026", text: "Lost 6–4, 6–3 to Andreeva in the semifinals of The Six exhibition in Korea.", source: THE_SIX_RESULTS },
         { date: "25 December 2026", text: "Says she learned a lot from 2026, her first year without a major title since 2021, and will start 2027 more mature.", source: SWIATEK_SEASON },
         { date: "December 2026", text: "In a Brisbane field with seven of the top 10 women. Poland plays the United Cup without her.", source: "https://tennisuptodate.com/wta/no-gentle-start-to-2027-sabalenka-swiatek-and-rybakina-headline-formidable-brisbane-field-with-seven-top-10-players" },
       ],
@@ -325,6 +351,8 @@ const DATA = {
     { id: "n-fils-jodar", category: "news", level: 3, players: ["fils", "jodar"], text: "What was the head-to-head between Arthur Fils and Rafael Jódar in 2026?", answer: "2–2", wrong: ["4–0 to Fils", "3–1 to Jódar", "3–1 to Fils"], why: "Fils won in Barcelona and at the ATP Finals. Jódar won in Washington and Montreal.", source: FILS_JODAR },
     { id: "n-draper", category: "news", level: 2, text: "Which former world No. 4 pulled out of 2027 Australian Open qualifying on Christmas Eve?", answer: "Jack Draper", wrong: ["Cameron Norrie", "Hubert Hurkacz", "Sebastian Korda"], why: "He hadn't played since August and chose to start his season in Europe instead.", source: DRAPER },
     { id: "n-bagels", category: "news", level: 3, players: ["andreeva", "swiatek"], text: "Who won the most 6–0 sets on the women's tour in 2026?", answer: "Mirra Andreeva", wrong: ["Iga Świątek", "Aryna Sabalenka", "Elena Rybakina"], why: "She won 15. Świątek had led the tour in each of the four years before.", source: BAGELS },
+    { id: "n-six-kings", category: "news", level: 2, players: ["alcaraz", "medvedev"], text: "Who beat Novak Djokovic to win the 2026 Six Kings Slam in Riyadh?", answer: "Lorenzo Musetti", wrong: ["Carlos Alcaraz", "Alexander Zverev", "Casper Ruud"], why: "Musetti only came in as a replacement for Alex de Minaur. He beat Medvedev, Alcaraz and Djokovic to win US$6 million.", source: SIX_KINGS },
+    { id: "n-the-six", category: "news", level: 2, players: ["andreeva", "sabalenka"], text: "Who won The Six, the women's exhibition held in Korea in December 2026?", answer: "Mirra Andreeva", wrong: ["Aryna Sabalenka", "Elena Rybakina", "Iga Świątek"], why: "She beat Sabalenka 6–3, 6–1 in the final.", source: THE_SIX_FINAL },
 
     // AO history and records
     { id: "h-first-year", category: "history", level: 2, text: "In what year was the tournament that became the Australian Open first held?", answer: "1905", wrong: ["1877", "1924", "1969"], why: "It began as the Australasian Championships, played on grass at a Melbourne cricket ground.", source: AO },
