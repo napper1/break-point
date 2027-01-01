@@ -25,6 +25,8 @@ Most content is in `data/data.js`:
 
 Player profiles are in `data/profiles.js`: Grand Slam results, 2026 titles, facts and each player's `schedule` before the Australian Open. Past events are hidden automatically.
 
+The Australians list on the Players tab is in `data/aussies.js`. The comment at the top explains the format.
+
 Australian Open finals are in `data/finals.js`. Add each new year at the top.
 
 The Scores tab is filled from `data/matches.js`, with one entry per day. [DAILY_UPDATE.md](DAILY_UPDATE.md) has the steps for refreshing the app each day of the tournament.

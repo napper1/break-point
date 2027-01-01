@@ -9,6 +9,7 @@ const ASSETS = [
   "data/profiles.js",
   "data/finals.js",
   "data/matches.js",
+  "data/aussies.js",
   "js/scoring.js",
   "js/questions.js",
   "js/review.js",

@@ -37,6 +37,12 @@ const SWIATEK_SEASON = UP_TO_DATE + "wta/a-season-to-forget-or-a-blessing-in-dis
 // Shown under "What's changed" on the News tab, newest first. The top date is the app's "last updated" date.
 const UPDATES = [
   {
+    date: "2027-01-01",
+    changes: [
+      "The Top 10 tab is now Players, with a new list of every Australian in the singles and qualifying.",
+    ],
+  },
+  {
     date: "2026-12-31",
     changes: [
       "Maya Joint, Taylah Preston and Emerson Jones have Brisbane International wildcards.",
