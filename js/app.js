@@ -375,7 +375,7 @@ function newsView() {
     keyDatesPanel());
 }
 
-// Top 10
+// Players
 
 function playerRow(player) {
   const facts = [
@@ -402,6 +402,41 @@ function playerRow(player) {
         button("Quiz me on this player", "secondary", () => startSession(player.id)))));
 }
 
+const ENTRY_TYPES = [
+  ["direct", "In the main draw"],
+  ["wildcard", "Main draw wildcards"],
+  ["qualifying", "In qualifying"],
+  ["out", "Out or in doubt"],
+];
+
+function aussieRow({ name, rank, protectedRanking, warmUps, status }) {
+  const events = Profile.upcoming({ schedule: warmUps }, melbourneToday()).map(({ event }) => event);
+  const details = [
+    status,
+    protectedRanking && "Protected ranking",
+    events.length && `Warming up at: ${events.join(", ")}`,
+  ].filter(Boolean);
+  return el("li", { className: "aussie" },
+    el("span", { className: "rank" }, el("span", { className: "visually-hidden" }, "Ranked "), String(rank)),
+    el("div", {},
+      el("p", { className: "aussie-name" }, name),
+      ...details.map((detail) => el("p", { className: "player-meta" }, detail))));
+}
+
+function aussieGroup([entry, title]) {
+  const players = AUSSIES.players.filter((player) => player.entry === entry);
+  if (!players.length) return null;
+  const tourList = (tour, label) => {
+    const tourPlayers = players.filter((player) => player.tour === tour);
+    return tourPlayers.length
+      ? el("div", {}, el("h3", {}, `${label} (${tourPlayers.length})`), el("ol", {}, ...tourPlayers.map(aussieRow)))
+      : null;
+  };
+  return el("section", { className: "aussie-group" },
+    el("h2", {}, title),
+    el("div", { className: "aussie-tours" }, tourList("ATP", "Men"), tourList("WTA", "Women")));
+}
+
 function playersView() {
   const tourButton = (tour, label) => {
     const node = button(label, "tour", () => {
@@ -411,13 +446,18 @@ function playersView() {
     node.setAttribute("aria-pressed", state.tour === tour);
     return node;
   };
+  const isAussies = state.tour === "AUS";
   return el("div", { className: "players" },
     el("div", { className: "players-top" },
       el("div", {},
-        el("h1", {}, "The top 10"),
-        el("p", {}, `Rankings from ${DATA.rankingsDate}. `, sourceLink(DATA.rankingsSource))),
-      el("div", { className: "tours", role: "group", ariaLabel: "Tour" }, tourButton("ATP", "Men (ATP)"), tourButton("WTA", "Women (WTA)"))),
-    el("ol", {}, ...DATA.players.filter(({ tour }) => tour === state.tour).map(playerRow)));
+        el("h1", {}, isAussies ? "Australians at the AO" : "The top 10"),
+        isAussies
+          ? el("p", {}, `Singles players, with entry list rankings from ${AUSSIES.rankingsDate}.`)
+          : el("p", {}, `Rankings from ${DATA.rankingsDate}. `, sourceLink(DATA.rankingsSource))),
+      el("div", { className: "tours", role: "group", ariaLabel: "Tour" }, tourButton("ATP", "Men (ATP)"), tourButton("WTA", "Women (WTA)"), tourButton("AUS", "Australians"))),
+    ...(isAussies
+      ? [...ENTRY_TYPES.map(aussieGroup), el("p", { className: "aussie-sources" }, ...AUSSIES.sources.flatMap(({ label, url }) => [sourceLink(url, label), " "]))]
+      : [el("ol", {}, ...DATA.players.filter(({ tour }) => tour === state.tour).map(playerRow))]));
 }
 
 // Finals

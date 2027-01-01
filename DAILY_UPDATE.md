@@ -15,8 +15,9 @@ Only edit files in `data/`. Work out the date with `TZ=Australia/Melbourne date`
    - Spell names exactly as in `data/data.js`, so matches show on player profiles.
 2. **News** (`data/data.js`). Add up to four stories, and an entry for today at the top of `UPDATES`. Remove stories that are out of date or more than 10 days old, but keep at least one with `ao: false`.
 3. **Players** (`data/data.js`, `data/profiles.js`). Update `news` for top 10 players who played or made news, keeping the latest three items. Set `out` only for a player who withdraws before their first match, because it hides their matches. Update `aoRecord` as they play, and add a `2027` row to `slams` once their singles result is final, such as `"QF - - -"`.
-4. **Questions** (`data/data.js`). Add one or two on days with a big story. Reword or remove any that the tournament has made wrong or out of date.
-5. **Finals** (`data/finals.js`). Once all five finals are played, add 2027 at the top. Do this on 1 February if not before, and update each finalist's `ao` result.
+4. **Australians** (`data/aussies.js`). Update `status` for each player who has played. Use the same field for anyone who comes through qualifying, and set `entry` to `out` only for a withdrawal or an injury doubt. Add any late wildcard, and leave the rankings alone.
+5. **Questions** (`data/data.js`). Add one or two on days with a big story. Reword or remove any that the tournament has made wrong or out of date.
+6. **Finals** (`data/finals.js`). Once all five finals are played, add 2027 at the top. Do this on 1 February if not before, and update each finalist's `ao` result.
 
 Leave the rankings alone until new ones are published after the tournament.
 

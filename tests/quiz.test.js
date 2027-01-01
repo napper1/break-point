@@ -13,6 +13,7 @@ const FINALS = require("../data/finals.js");
 const Finals = require("../js/finals.js");
 const MATCH_DAYS = require("../data/matches.js");
 const Matches = require("../js/matches.js");
+const AUSSIES = require("../data/aussies.js");
 
 const DAY = 24 * 60 * 60 * 1000;
 const play = (format, winners) => [...winners].reduce((match, winner) => Scoring.awardPoint(match, Number(winner)), Scoring.newMatch(format));
@@ -86,6 +87,23 @@ test("every player's profile agrees with their top 10 entry", () => {
     const bestYears = rows.filter(({ results }) => results[0] === best).map(({ year }) => year).reverse();
     assert.deepEqual([names[best], bestYears.join(", ")], [ao.result, ao.years], id);
   });
+});
+
+test("every Australian is listed once, in ranking order within their entry type", () => {
+  const names = AUSSIES.players.map(({ name }) => name);
+  assert.equal(new Set(names).size, names.length);
+  AUSSIES.sources.forEach(({ label, url }) => assert.equal(new URL(url).protocol, "https:", label));
+  AUSSIES.players.forEach(({ name, tour, rank, entry, warmUps, status }) => {
+    assert.ok(["ATP", "WTA"].includes(tour), name);
+    assert.ok(["direct", "wildcard", "qualifying", "out"].includes(entry), name);
+    assert.ok(Number.isInteger(rank) && rank > 0, name);
+    assert.ok(entry !== "out" || status, name);
+    warmUps.forEach(({ event, to }) => assert.ok(event && to < DATA.tournamentStart, name));
+  });
+  ["ATP", "WTA"].forEach((tour) => ["direct", "wildcard", "qualifying", "out"].forEach((entry) => {
+    const ranks = AUSSIES.players.filter((player) => player.tour === tour && player.entry === entry).map(({ rank }) => rank);
+    assert.deepEqual(ranks, [...ranks].sort((a, b) => a - b), `${tour} ${entry}`);
+  }));
 });
 
 test("every scheduled event is complete and in date order", () => {
